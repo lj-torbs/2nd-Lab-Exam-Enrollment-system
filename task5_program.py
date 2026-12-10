@@ -32,3 +32,95 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def format_name(name: str) -> str:
+    """Format 'last, first' with clean spacing and Title Case."""
+    parts = [part.strip() for part in name.split(",", 1)]
+    if len(parts) == 2:
+        last = " ".join(parts[0].split()).title()
+        first = " ".join(parts[1].split()).title()
+        return f"{last}, {first}"
+    return " ".join(name.split()).title()
+
+
+def letter_grade(score: float) -> str:
+    """Standard letter grade scale (verify against your task2_functions.py)."""
+    if score >= 90:
+        return "A"
+    if score >= 80:
+        return "B"
+    if score >= 70:
+        return "C"
+    if score >= 60:
+        return "D"
+    return "F"
+
+
+def round_two_decimals(value: float) -> float:
+    return float(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def main() -> None:
+    first_line = input().strip()
+    if not first_line:
+        return
+
+    n = int(first_line)
+    students = []
+
+    for _ in range(n):
+        line = input().strip()
+        if not line:
+            continue
+
+        name_part, scores_part = line.split(";", 1)
+        clean_name = format_name(name_part)
+        scores = [int(s.strip()) for s in scores_part.split(",") if s.strip()]
+        avg = round_two_decimals(sum(scores) / len(scores)) if scores else 0.00
+        grade = letter_grade(avg)
+
+        students.append({
+            "name": clean_name,
+            "avg": avg,
+            "grade": grade,
+        })
+
+   
+    students.sort(key=lambda item: (-item["avg"], item["name"]))
+
+    
+    ranked = []
+    for idx, student in enumerate(students):
+        if idx == 0:
+            rank = 1
+        elif student["avg"] == students[idx - 1]["avg"]:
+            rank = ranked[idx - 1][0]
+        else:
+            rank = idx + 1
+        ranked.append((rank, student))
+
+    for rank, student in ranked:
+        print(f"{rank}. {student['name']} | {student['avg']:.2f} | {student['grade']}")
+
+    print("---")
+
+    if ranked:
+        class_avg = round_two_decimals(
+            sum(s["avg"] for _, s in ranked) / len(ranked)
+        )
+        top_student = ranked[0][1]
+        passed_count = sum(1 for _, s in ranked if s["avg"] >= 60.00)
+        failed_count = sum(1 for _, s in ranked if s["avg"] < 60.00)
+
+        print(f"Class average: {class_avg:.2f}")
+        print(f"Highest: {top_student['name']} ({top_student['avg']:.2f})")
+        print(f"Passed: {passed_count} Failed: {failed_count}")
+    else:
+        print("Class average: 0.00")
+        print("Passed: 0 Failed: 0")
+
+
+if __name__ == "__main__":
+    main()
