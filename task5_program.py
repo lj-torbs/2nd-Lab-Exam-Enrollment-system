@@ -32,3 +32,58 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+    
+def format_name(raw):
+    last, first = raw.split(",")
+    last = " ".join(last.split()).title()
+    first = " ".join(first.split()).title()
+    return last + "," + first
+
+n = int(input())
+students =[]
+for i in range(n):
+    line = input()
+    name_part, score_part = line.split(";")
+    name = format_name(name_part)
+    scores = []
+    for s in score_part.split(","):
+        scores.append(int(s.strip()))
+    avg = round(sum(scores) / len(scores), 2)
+    students.append((name, avg))
+    
+students.sort(key=lambda s: (-s[1],s[0]))
+
+rank = 0
+prev_avg = None
+total = 0
+passed = 0
+failed = 0
+
+for i in range(len(students)):
+    name = students[i][0]
+    avg = students[i][1]
+    if avg != prev_avg:
+        rank = i + 1
+    prev_avg = avg
+    print(str(rank) + ". " + name + " | " + format(avg, ".2f") + " | " + letter_grade(avg))
+    total = total + avg
+    if avg >= 60:
+        passed = passed + 1
+    else:
+        failed = failed + 1
+
+print("----")
+print("Class Average: " + format(round(total / len(students), 2), "2f" ))
+print("Highest: " + students[0][0] + "(" + format(students[0][1], ".2f") + ")")
+print("Passed: " + str(passed) + "Failed: " + str(failed))
