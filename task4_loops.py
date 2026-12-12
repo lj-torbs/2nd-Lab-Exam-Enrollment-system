@@ -40,4 +40,62 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}
+
+while True:
+    line = input()
+    parts = line.split()
+    if len(parts) == 0:
+        continue
+    
+    command= parts[0].upper()
+    
+    if command == "QUIT":
+        print("goodbye")
+        break
+    
+    elif command == "ENROLL" or command == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        if section not in sections:
+            sections[section] = []
+            
+        if command == "ENROLL":
+            if name in sections[section]:
+                print("Already enrolled: " + name)
+            elif len(sections[section]) >= 3:
+                print("Section " + section + "is full")
+            else:
+                sections[section].append(name)
+                print("Enrolled" + name + " in " + section)
+        else:
+            if name in sections[sections]:
+                sections[section].remove(name)
+                print("Dropped" + name + "from" + section)
+            else:
+                print("Not found: " + name + " in " + section)
+    
+    elif command == "LIST":
+        if len(parts) < 2:
+            print ("Missing details")
+            continue
+        section = parts[1].upper()
+        names = sorted(sections.get(section, []))
+        if len(names) == 0:
+            print(section + " (0/3): empty")
+        else:
+            print(section + "(" + str(len(names)) + "/3)" + ",".join(names))
+            
+    elif command == "COUNT":
+        total = 0 
+        for section in sections:
+            total = total + len(sections[section])
+        print("Total enrolled: " + str(total))
+    
+    else:
+        print("Unknown command" + command)
+        
+    
