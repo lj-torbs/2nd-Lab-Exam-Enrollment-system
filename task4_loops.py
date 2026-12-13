@@ -40,4 +40,54 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}
+
+while True:
+    try:
+        parts = input().split()
+    except EOFError:
+        break
+
+    if not parts:
+        continue
+
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Goodbye")
+        break
+    elif command in ("ENROLL", "DROP"):
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        students = sections.get(section, [])
+
+        if command == "ENROLL":
+            if name in students:
+                print(f"Already enrolled: {name}")
+            elif len(students) >= 3:
+                print(f"Section {section} is full")
+            else:
+                sections.setdefault(section, []).append(name)
+                print(f"Enrolled: {name} in {section}")
+        else:
+            if name in students:
+                students.remove(name)
+                print(f"Dropped: {name} from {section}")
+            else:
+                print(f"Not found: {name} in {section}")
+    elif command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        students = sections.get(section, [])
+        names = ", ".join(sorted(students)) if students else "empty"
+        print(f"{section} ({len(students)}/3): {names}")
+    elif command == "COUNT":
+        total = sum(len(students) for students in sections.values())
+        print(f"Total enrolled: {total}")
+    else:
+        print(f"Unknown command: {command}")
