@@ -32,3 +32,77 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+def format_name(raw):
+    parts = raw.strip().split(",")
+    last = " ".join(parts[0].split()).title()
+    first = " ".join(parts[1].spliy()).title()
+    return last + ", " + first
+n = int(input())
+students = []
+for i in range(n):
+    line = input()
+    name_parts, scores_part = line.split(";")
+    name = format_name(name_part)
+    scores = [
+        int(score.strip())
+        for score in scores_part.split(",")
+    ]
+    raw_average = sum(scores) / len(scores)
+    avg = round(raw_average, 2)
+    
+    students.append({
+        "name": name,
+        "average": avg,
+        "grade": letter_grade(avg)
+    })
+students.sort(
+    key=lambda student: (
+        -student["average"],
+        student["name"].casefold()
+    )
+)
+previous_average = None
+rank = 0
+for index, student in enumerate(students):
+    avg = student["average"]
+    if avg != previous_average:
+        rank = index + 1
+    print(
+        f"{rank}. {student['name']} | "
+        f"{avg:.2f} | {student['grade']}"
+    )
+    previous_average = avg
+
+print("---")
+if students:
+    class_average = sum(
+        student["average"] for student in students
+    ) / len(students)
+else:
+    class_average = 0
+print(f"Class average: {class_average:.2f}")
+
+if students:
+    top = students[0]
+    last, first = top["name"].split(", ", 1)
+    print(f"Highest: {last}, {first} ({top['average']:.2f})")
+else:
+    print("Highest: None")
+
+passed = sum(
+    1 for student in students
+    if student["average"] >= 60
+)
+failed = len(students) - passed
+print(f"Passed: {passed} failed: {failed}")

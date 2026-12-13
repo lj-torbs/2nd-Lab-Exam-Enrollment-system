@@ -23,20 +23,43 @@
 
 
 def letter_grade(avg):
-    # TODO
-    pass
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
 
 
 def average(scores, drop_lowest=False):
-    # TODO
-    pass
+    if len(scores) == 0:
+        return 0.0
+    numbers = score.copy()
+    if drop_lowest and len(numbers) > 1:
+        numbers.remove(min(numbers))
+    return round(sum(numbers) / len(numbers), 2)
 
 
 def format_name(raw):
-    # TODO
-    pass
+    parts = raw.strip().split(",")
+    last = " ".join(part[0].split()).title()
+    first = " ".join(parts[1].split()).title()
+    return last + ", " + first
 
 
 def student_id(last, first, year, number):
-    # TODO
-    pass
+    part_year = str(year)[-2:]
+    ini = last[0].upper() + first[0].upper()
+    part_number = str(number).zfill(4)
+    return part_year + "-" + ini + "-" + part_number
+
+if __name__ == "__main__":
+    print(letter_grade(95))
+    print(average([70, 80, 90]))
+    print(average([70, 80, 90], True))
+    print(format_name(" dela CRUZ, juan carlo"))
+    print(student_id("Cruz", "Juan", 2026, 7))
