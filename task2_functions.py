@@ -24,19 +24,38 @@
 
 def letter_grade(avg):
     # TODO
-    pass
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
 
 
 def average(scores, drop_lowest=False):
     # TODO
-    pass
+    if not scores: 
+        return 0.0
+    working = list(scores)
+    if drop_lowest and len(working) > 1:
+        working.remove(min(working))
+    return round(sum(working) / len(working) , 2)
 
 
 def format_name(raw):
     # TODO
-    pass
+    last, first = raw.split(",")
+    last = " ".join(last.split()).title()
+    first = " ".join(first.split()).title()
+    return f"{last}, {first}"
 
 
 def student_id(last, first, year, number):
     # TODO
-    pass
+    yy = str(year)[-2:]
+    initials = (last.strip()[0] + first.strip()[0]).upper()
+    return f"{yy}-{initials}-{number:04d}"
