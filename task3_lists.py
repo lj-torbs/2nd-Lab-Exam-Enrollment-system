@@ -30,24 +30,110 @@
 
 def rank_students(students):
     # TODO
-    pass
+    ranking = []
+    for student in students:
+        scores = student["scores"]
+        total = 0
+
+        for score in scores:
+            total = total + score
+        average = total / len(scores)
+        ranking.append((student["name"], average))
+        ranking.sort()
+        ranking.sort(key=lambda x: x[1], reverse=True)
+        names = []
+
+        for item in ranking:
+            names.append(item[0])
+
+            return names
 
 
 def honor_roll(students, minimum=90):
     # TODO
-    pass
+    names = []
+
+    for student in students:
+        scores = student["scores"]
+        total = 0
+
+        for score in scores:
+            total = total + score
+        average = total / len(scores)
+
+        if average >= minimum:
+            names.append(student["name"])
+
+            names.sort()
+            return names
 
 
 def group_by_section(students):
     # TODO
-    pass
+    def group_by_section(students):
+        sections = {}
+        for student in students:
+            section = student["section"]
+            name = student["name"]
+
+            if section not in sections:
+                sections[section] = []
+            sections[section].append(name)
+
+            for section in sections:
+                sections[section].sort()
+                return sections 
 
 
 def section_averages(students):
     # TODO
-    pass
+    sections = {}
+    counts = {}
+
+    for student in students:
+        section = student["section"]
+        scores = student["scores"]
+        total = 0
+
+        for score in scores:
+            total = total + score
+
+        average = total / len(scores)
+        if section not in sections:
+            sections[section] = 0
+            counts[section] = 0
+
+            sections[section] = sections[section] + average
+            counts[section] = counts[section] + 1
+
+            for section in sections:
+                sections[section] = round(sections[section] / counts[section], 2)
+                return sections
 
 
 def most_improved(before, after):
     # TODO
-    pass
+    best_name = ""
+    best_gain = None    
+
+    for old_student in before:
+        name = old_student["name"]
+
+        old_total = 0
+        for score in old_student["scores"]:
+            old_total = old_total + score
+
+            old_average = old_total / len(old_student["scores"])
+            for new_student in after:
+                if new_student["name"] == name:
+                    new_total = 0
+                    for score in new_student["scores"]:
+                        new_total = new_total + score
+
+                        new_average = new_total / len(new_student["scores"])
+                        gain = round(new_average - old_average, 2)
+
+                        if best_gain is None or gain > best_gain or (gain == best_gain and name < best_name):
+                            best_gain = gain
+                            best_name = name
+                            return (best_name, best_gain)
