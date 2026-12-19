@@ -32,3 +32,89 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+    pass
+
+
+def format_name(raw):
+    parts = raw.strip().split(",")
+
+    last = " ".join(parts[0].split()).title()
+    first = " ".join(parts[1].split()).title()
+
+    return f"{last}, {first}"
+    pass
+
+
+students = []
+
+n = int(input())
+
+for i in range(n):
+    line = input().strip()
+
+    name_part, scores_part = line.split(";")
+
+    name = format_name(name_part)
+    scores = [int(score) for score in scores_part.split(",")]
+
+    avg = round(sum(scores) / len(scores), 2)
+    grade = letter_grade(avg)
+
+    students.append({
+        "name": name,
+        "average": avg,
+        "grade": grade
+    })
+
+
+students.sort(key=lambda student: (-student["average"], student["name"]))
+
+previous_average = None
+previous_rank = 0
+
+for index, student in enumerate(students):
+    if student["average"] != previous_average:
+        rank = index + 1
+        previous_rank = rank
+        previous_average = student["average"]
+    else:
+        rank = previous_rank
+
+    student["rank"] = rank
+
+    print(
+        f"{rank}. {student['name']} | "
+        f"{student['average']:.2f} | {student['grade']}"
+    )
+
+print("---")
+
+if students:
+    class_average = round(
+        sum(student["average"] for student in students) / len(students), 2
+    )
+
+    highest = students[0]
+
+    passed = sum(1 for student in students if student["average"] >= 60)
+    failed = len(students) - passed
+
+    print(f"Class average: {class_average:.2f}")
+    print(f"Highest: {highest['name']} ({highest['average']:.2f})")
+    print(f"Passed: {passed} Failed: {failed}")
+else:
+    print("Class average: 0.00")
+    print("Highest: None")
+    print("Passed: 0 Failed: 0")
