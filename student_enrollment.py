@@ -26,20 +26,66 @@ def view_students():
     if len(students) == 0:
         print("No students registered.")
     else:
-        print("\n===== STUDENT LIST =====")
+        print("===== STUDENT LIST =====")
 
         for student_id in students:
             print("Student ID:", student_id)
             print("Name:", students[student_id]["name"])
             print("Course:", students[student_id]["course"])
             print("Year Level:", students[student_id]["year_level"])
+            print("Subjects:")
+
+            if len(students[student_id]["subjects"]) == 0:
+                print("No subjects enrolled.")
+            else:
+                for subject in students[student_id]["subjects"]:
+                    print("-", subject)
+
             print("-------------------------")
 
 
+def enroll_subject():
+    student_id = input("Enter student ID: ")
+
+    if student_id not in students:
+        print("Student not found.")
+    else:
+        subject = input("Enter subject name: ")
+
+        students[student_id]["subjects"].append(subject)
+
+        print("Student enrolled in subject successfully!")
+
+
+def drop_subject():
+    student_id = input("Enter student ID: ")
+
+    if student_id not in students:
+        print("Student not found.")
+    else:
+        if len(students[student_id]["subjects"]) == 0:
+            print("This student has no enrolled subjects.")
+        else:
+            print("\nEnrolled Subjects:")
+
+            for subject in students[student_id]["subjects"]:
+                print("-", subject)
+
+            subject = input("Enter subject to drop: ")
+
+            if subject in students[student_id]["subjects"]:
+                students[student_id]["subjects"].remove(subject)
+                print("Subject dropped successfully!")
+            else:
+                print("Subject not found.")
+
+
 while True:
-    print("\n===== STUDENT ENROLLMENT SYSTEM =====")
+    print("===== STUDENT ENROLLMENT SYSTEM =====")
     print("1. Add Student")
     print("2. View All Students")
+    print("3. Enroll Student in a Subject")
+    print("4. Drop a Subject")
     print("0. Exit")
 
     choice = input("Enter your choice: ")
@@ -49,6 +95,12 @@ while True:
 
     elif choice == "2":
         view_students()
+
+    elif choice == "3":
+        enroll_subject()
+
+    elif choice == "4":
+        drop_subject()
 
     elif choice == "0":
         print("Goodbye!")
