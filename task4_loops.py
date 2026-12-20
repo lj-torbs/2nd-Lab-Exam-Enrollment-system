@@ -41,3 +41,70 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+sections = {}
+
+while True:
+    try:
+        line = input()
+    except EOFError:
+        break
+
+    stripped = line.strip()
+    if not stripped:
+        continue
+
+    parts = stripped.split()
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Goodbye")
+        break
+
+    if command == "COUNT":
+        total = sum(len(students) for students in sections.values())
+        print(f"Total enrolled: {total}")
+        continue
+
+    if command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        students = sorted(sections.get(section, []))
+        if not students:
+            print(f"{section} (0/3): empty")
+        else:
+            print(f"{section} ({len(students)}/3): {', '.join(students)}")
+        continue
+
+    if command == "ENROLL":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        students = sections.setdefault(section, [])
+        if name in students:
+            print(f"Already enrolled: {name}")
+        elif len(students) >= 3:
+            print(f"Section {section} is full")
+        else:
+            students.append(name)
+            print(f"Enrolled: {name} in {section}")
+        continue
+
+    if command == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        students = sections.get(section, [])
+        if name in students:
+            students.remove(name)
+            print(f"Dropped: {name} from {section}")
+        else:
+            print(f"Not found: {name} in {section}")
+        continue
+
+    print(f"Unknown command: {command}")
