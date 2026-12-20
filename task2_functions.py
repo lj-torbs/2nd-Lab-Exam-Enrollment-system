@@ -33,9 +33,7 @@ def letter_grade(avg):
     elif avg >= 60:
         return "D"
     else:
-        return "F"
-    
-        
+        return "F"        
     
 
 
@@ -51,12 +49,12 @@ def average(scores, drop_lowest=False):
         return round(sum(working_scores) / len(working_scores),2)
 
 
-def format_name(raw):
-    # TODO
-    last_part, first_part = raw.split(",")
-    clean_last = " ".join(last_part.split()).title()
-    clean_first = " ".join(first_part.split()).title()
-    return f"{clean_last}, {clean_first}"
+    def format_name(raw):
+        # TODO
+        last_part, first_part = raw.split(",")
+        clean_last = " ".join(last_part.split()).title()
+        clean_first = " ".join(first_part.split()).title()
+        return f"{clean_last}, {clean_first}"
 
 
 def student_id(last, first, year, number):
