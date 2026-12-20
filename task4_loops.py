@@ -41,3 +41,82 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+sections = {}
+
+while True:
+    try:
+        line = input()
+    except EOFError:
+        break
+    
+    parts = line.split()
+    if not parts:
+        continue
+    
+    cmd = parts[0].upper()
+    
+    if cmd == "QUIT":
+        print("GoodBye")
+        break
+    
+    elif cmd =="ENROLL":
+        if len(parts) < 3:
+            print("Missing arguments")
+            continue
+        
+        sec = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        enrolled = sections.setdefault(sec, [])
+        
+        if name in enrolled:
+            print(f"Already enrolled: {name}")
+        elif len(enrolled) >= 3:
+            print(f"Secrtion {sec} is full")
+            
+        else:
+            enrolled.append(name)
+            print(f"Enrolled: {name} in {sec}")
+            
+            
+    elif cmd == "DROP":
+        
+        if len(parts) <3:
+            print("Missing arguments") 
+            continue
+        sec = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        enrolled = sections.get(sec, [])     
+        
+        if name in enrolled:
+            enrolled.remove(name)
+            print(f"Dropped: {name} from {sec}")
+        else:
+            print(f"not found: {name} in {sec}")
+            
+            
+    elif cmd == "LIST":
+        
+            if len(parts) <2:
+                print("Missing arguments") 
+                continue
+            sec = parts[1].upper()
+            enrolled = sections.get(sec, [])     
+            
+            if not enrolled:      
+                print(f"{sec} (0/3: Empty)")
+            else:
+                names_str = ", ".join(sorted(enrolled))
+                print(f"{sec} ({len(enrolled)}/3: {names_str}")        
+    
+    elif cmd == "COUNT":        
+        total = sum(len(enrolled) for enrolled in sections.values())
+        print(f"Total enrolled: {total}")
+        
+    else:
+        print(f"Error Input: {cmd}")    
+            
+            
+            
+        
+        
+            
