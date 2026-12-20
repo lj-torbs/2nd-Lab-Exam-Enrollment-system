@@ -28,26 +28,81 @@
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
 
+def _avg(student):
+    scores = student["scores"]
+    if len(scores) == 0:
+        return 0.0
+    return sum(scores) / len(scores)
+
+
 def rank_students(students):
-    # TODO
-    pass
+    ordered = sorted(students, key=lambda s: (-_avg(s), s["name"]))
+    return [s["name"] for s in ordered]
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    names = [s["name"] for s in students if _avg(s) >= minimum]
+    return sorted(names)
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    groups = {}
+    for s in students:
+        section = s["section"]
+        if section not in groups:
+            groups[section] = []
+        groups[section].append(s["name"])
+
+    for section in groups:
+        groups[section].sort()   
+    return groups
 
 
 def section_averages(students):
-    # TODO
-    pass
+    totals = {}
+    for s in students:
+        section = s["section"]
+        if section not in totals:
+            totals[section] = []
+        totals[section].append(_avg(s))
+
+    result = {}
+    for section, avgs in totals.items():
+        result[section] = round(sum(avgs) / len(avgs), 2)
+    return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    before_avgs = {s["name"]: _avg(s) for s in before}
+
+    best_name = None
+    best_gain = None
+    for s in after:
+        name = s["name"]
+        gain = round(_avg(s) - before_avgs[name], 2)
+        if (best_gain is None
+                or gain > best_gain
+                or (gain == best_gain and name < best_name)):
+            best_name = name
+            best_gain = gain
+
+    return (best_name, best_gain)
+
+
+if __name__ == "__main__":
+    students = [
+        {"name": "Algen Betco", "section": "9A", "scores": [90, 95, 100]},
+        {"name": "Sigmon Cruz", "section": "9B", "scores": [80, 85, 90]},
+        {"name": "Toby Mal", "section": "9A", "scores": [95, 95, 95]},
+    ]
+    print(rank_students(students))     
+    print(honor_roll(students))       
+    print(group_by_section(students)) 
+    print(section_averages(students))  
+
+    later = [
+        {"name": "Algen Betco", "section": "9A", "scores": [95, 95, 100]},
+        {"name": "Sigmon Cruz", "section": "9B", "scores": [90, 90, 95]},
+        {"name": "Toby Mal", "section": "9A", "scores": [95, 95, 95]},
+    ]
+    print(most_improved(students, later))  
