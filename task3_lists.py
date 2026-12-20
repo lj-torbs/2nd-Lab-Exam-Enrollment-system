@@ -29,25 +29,84 @@
 
 
 def rank_students(students):
-    # TODO
-    pass
-
+    ranked = sorted(
+        students,
+        key=lambda s: (
+            -(sum(s["scores"]) / len(s["scores"])) if s["scores"] else 0.0,
+            s["name"],
+        ),
+    )
+    return [s["name"] for s in ranked]
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    return sorted(
+        s["name"]
+        for s in students
+        if (sum(s["scores"]) / len(s["scores"]) if s["scores"] else 0.0) >= minimum
+    )
 
 
 def group_by_section(students):
-    # TODO
-    pass
-
+    groups = {}
+    for s in students:
+        groups.setdefault(s["section"], []).append(s["name"])
+    return {section: sorted(names) for section, names in groups.items()}
 
 def section_averages(students):
-    # TODO
-    pass
+    section_avgs = {}
+    for s in students:
+        avg = sum(s["scores"]) / len(s["scores"]) if s["scores"] else 0.0
+        section_avgs.setdefault(s["section"], []).append(avg)
+    return {
+        section: round(sum(avgs) / len(avgs), 2)
+        for section, avgs in section_avgs.items()
+    }
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    before_avgs = {
+        s["name"]: (sum(s["scores"]) / len(s["scores"]) if s["scores"] else 0.0)
+        for s in before
+    }
+    gains = [
+        (
+            s["name"],
+            round(
+                (sum(s["scores"]) / len(s["scores"]) if s["scores"] else 0.0)
+                - before_avgs[s["name"]],
+                2,
+            ),
+        )
+        for s in after
+    ]
+    return min(gains, key=lambda item: (-item[1], item[0]))
+
+if __name__ == "__main__":
+    students = [
+        {"name": "Ana Lim", "section": "9A", "scores": [90, 95, 100]},
+        {"name": "Ben Cruz", "section": "9B", "scores": [80, 85, 90]},
+        {"name": "Cara Diaz", "section": "9A", "scores": [95, 95, 95]},
+    ]
+
+    for name in rank_students(students):
+        print("rank:", name)
+
+    for name in honor_roll(students):
+        print("honor:", name)
+
+    for section, names in group_by_section(students).items():
+        print("group:", section, names)
+
+    for section, avg in section_averages(students).items():
+        print("section_avg:", section, avg)
+
+    before = [
+        {"name": "Ana Lim", "section": "9A", "scores": [80, 80]},
+        {"name": "Ben Cruz", "section": "9B", "scores": [70, 70]},
+    ]
+    after = [
+        {"name": "Ana Lim", "section": "9A", "scores": [90, 90]},
+        {"name": "Ben Cruz", "section": "9B", "scores": [80, 80]},
+    ]
+    for label, value in [("most_improved", most_improved(before, after))]:
+        print(label, value)
