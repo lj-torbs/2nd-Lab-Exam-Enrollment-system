@@ -57,7 +57,8 @@ def group_by_section(students):
         groups[sec].sort()
         
         return groups    
-   
+    
+    
 
 
 def section_averages(students):
