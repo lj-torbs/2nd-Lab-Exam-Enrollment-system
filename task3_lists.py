@@ -28,62 +28,67 @@
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
 
-def rank_students(students):
-    def sort_key(student):
-        avg = sum(student["scores"]) / len(student["scores"])
-        return (-avg, student["name"])
+def _avg(scores):
+    return sum(scores) / len(scores)
 
-    ranked = sorted(students, key=sort_key)
-    return [student["name"] for student in ranked]
+
+def rank_students(students):
+    sorted_students = sorted(
+        students,
+        key=lambda s: (-_avg(s["scores"]), s["name"])
+    )
+    return [s["name"] for s in sorted_students]
 
 
 def honor_roll(students, minimum=90):
-    names = []
-    for student in students:
-        avg = sum(student["scores"]) / len(student["scores"])
-        if avg >= minimum:
-            names.append(student["name"])
-    return sorted(names)
+    qualified = [s["name"] for s in students if _avg(s["scores"]) >= minimum]
+    return sorted(qualified)
 
 
 def group_by_section(students):
     groups = {}
-    for student in students:
-        sec = student["section"]
-        if sec not in groups:
-            groups[sec] = []
-        groups[sec].append(student["name"])
-
-    for sec in groups:
-        groups[sec].sort()
-    return groups
+    for s in students:
+        sec = s["section"]
+        groups.setdefault(sec, []).append(s["name"])
+    return {sec: sorted(names) for sec, names in groups.items()}
 
 
 def section_averages(students):
-    totals = {}
-    for student in students:
-        sec = student["section"]
-        avg = sum(student["scores"]) / len(student["scores"])
-        if sec not in totals:
-            totals[sec] = []
-        totals[sec].append(avg)
-
-    return {sec: round(sum(avgs) / len(avgs), 2) for sec, avgs in totals.items()}
+    groups = {}
+    for s in students:
+        sec = s["section"]
+        groups.setdefault(sec, []).append(_avg(s["scores"]))
+    return {sec: round(sum(avgs) / len(avgs), 2) for sec, avgs in groups.items()}
 
 
 def most_improved(before, after):
-    before_avgs = {
-        s["name"]: sum(s["scores"]) / len(s["scores"]) for s in before
-    }
-
-    best_name = None
-    best_gain = None
+    before_avgs = {s["name"]: _avg(s["scores"]) for s in before}
+    gains = []
     for s in after:
         name = s["name"]
-        after_avg = sum(s["scores"]) / len(s["scores"])
-        gain = round(after_avg - before_avgs[name], 2)
-        if best_name is None or gain > best_gain or (gain == best_gain and name < best_name):
-            best_name = name
-            best_gain = gain
+        if name in before_avgs:
+            gain = round(_avg(s["scores"]) - before_avgs[name], 2)
+            gains.append((name, gain))
+    gains.sort(key=lambda item: (-item[1], item[0]))
+    return gains[0]
 
-    return (best_name, best_gain)
+
+if __name__ == "__main__":
+    sample_students = [
+        {"name": "Marco Reyes", "section": "10A", "scores": [88, 92, 90]},
+        {"name": "Sofia Mendoza", "section": "10B", "scores": [95, 96, 94]},
+        {"name": "Liam Tan", "section": "10A", "scores": [78, 82, 80]},
+        {"name": "Chloe Bautista", "section": "10B", "scores": [90, 91, 89]},
+    ]
+    sample_after = [
+        {"name": "Marco Reyes", "section": "10A", "scores": [91, 93, 92]},
+        {"name": "Sofia Mendoza", "section": "10B", "scores": [96, 97, 95]},
+        {"name": "Liam Tan", "section": "10A", "scores": [86, 89, 88]},
+        {"name": "Chloe Bautista", "section": "10B", "scores": [92, 93, 91]},
+    ]
+
+    print("Ranked:", rank_students(sample_students))
+    print("Honor Roll:", honor_roll(sample_students))
+    print("By Section:", group_by_section(sample_students))
+    print("Section Averages:", section_averages(sample_students))
+    print("Most Improved:", most_improved(sample_students, sample_after))
