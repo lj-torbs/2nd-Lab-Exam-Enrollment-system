@@ -31,4 +31,99 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+def format_name(raw):
+    parts = raw.strip().split(",")
+
+    last = parts[0].strip().title()
+    first = parts[1].strip().title()
+
+    return last + ", " + first
+
+N = int(input())
+
+students = []
+
+for i in range(N):
+    line = input()
+
+    name_part, score_part = line.split(";")
+
+    name = format_name(name_part)
+
+    scores = [int(score.strip()) for score in score_part.split(",")]
+
+    avg = round(sum(scores) / len(scores), 2)
+
+    students.append({
+        "name": name,
+        "scores": scores,
+        "average": avg,
+        "grade": letter_grade(avg)
+    })
+
+students.sort(key=lambda x: (-x["average"], x["name"]))
+
+previous_average = None
+rank = 0
+
+for i in range(len(students)):
+    current_average = students[i]["average"]
+
+    if current_average != previous_average:
+        rank = i + 1
+
+    print(
+        str(rank) + ". " +
+        students[i]["name"] + " | " +
+        format(current_average, ".2f") + " | " +
+        students[i]["grade"]
+    )
+
+    previous_average = current_average
+
+    print("---")
+
+    total = 0
+
+    for student in students:
+        total += student["average"]
+
+        if N > 0:
+            clas_average = round(total / N, 2)
+        else: 
+            class_average = 0.0
+
+        print("Class average:", format(class_average, ".2f"))
+
+
+        if N > 0:
+            top_student = students[0]
+
+            print(
+                "Highes: " +
+                top_student["name"] + 
+                " (" + format(top_student["average"], ".2f") + ")"
+            )
+
+        passed = 0
+        failed = 0
+
+        for student in students:
+            if student["average"] >= 60.0:
+                passed += 1
+            else:
+                failed += 1
+
+        print("Passed:", passed, "Failed:", failed)
