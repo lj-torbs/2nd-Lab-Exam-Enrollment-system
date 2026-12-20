@@ -32,3 +32,102 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+
+def format_name(raw):
+    parts = raw.strip().split(",")
+
+    last = " ".join(parts[0].split()).title()
+    first = " ".join(parts[1].split()).title()
+
+    return last + ", " + first
+
+
+def average(scores):
+    if len(scores) == 0:
+        return 0.0
+
+    return round(sum(scores) / len(scores), 2)
+
+
+# Read number of students
+n = int(input())
+
+students = []
+
+# Read student information
+for i in range(n):
+    line = input()
+
+    name_part, score_part = line.split(";")
+
+    name = format_name(name_part)
+
+    scores = [int(score.strip()) for score in score_part.split(",")]
+
+    avg = average(scores)
+
+    students.append({
+        "name": name,
+        "average": avg,
+        "grade": letter_grade(avg)
+    })
+
+
+# Sort by average (highest first), then name A to Z
+students.sort(key=lambda s: (-s["average"], s["name"]))
+
+
+# Display student rankings
+previous_average = None
+rank = 0
+
+for i, student in enumerate(students):
+    if student["average"] != previous_average:
+        rank = i + 1
+
+    print(
+        f"{rank}. {student['name']} | "
+        f"{student['average']:.2f} | "
+        f"{student['grade']}"
+    )
+
+    previous_average = student["average"]
+
+
+# Class report
+print("---")
+
+if students:
+    class_avg = round(
+        sum(student["average"] for student in students) / len(students),
+        2
+    )
+
+    print(f"Class average: {class_avg:.2f}")
+
+    top = students[0]
+    print(f"Highest: {top['name']} ({top['average']:.2f})")
+
+    passed = sum(1 for s in students if s["average"] >= 60.00)
+    failed = len(students) - passed
+
+    print(f"Passed: {passed} Failed: {failed}")
+
+else:
+    print("Class average: 0.00")
+    print("Highest: None (0.00)")
+    print("Passed: 0 Failed: 0")
+
