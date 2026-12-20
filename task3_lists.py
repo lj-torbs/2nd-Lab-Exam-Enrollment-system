@@ -29,25 +29,74 @@
 
 
 def rank_students(students):
-    # TODO
+    rank_list = []
+    for s in students:
+        avg = sum(s["scores"]) / len(s["scores"])
+        rank_list.append((-avg, s["name"]))
+    rank_list.sort()
+    names = []
+    for item in rank_list:
+        names.append(item[1])
+    return names
     pass
 
 
 def honor_roll(students, minimum=90):
-    # TODO
+    names = []
+    for s in students:
+        avg = sum(s["scores"]) / len(s["scores"])
+        if avg >= minimum:
+            names.append(s["name"])
+    names.sort()
+    return names
     pass
 
 
 def group_by_section(students):
-    # TODO
+    groups = {}
+    for s in students:
+        sec = s["section"]
+        if sec not in groups:
+            groups[sec] = []
+        groups[sec].append(s["name"])
+    for sec in groups:
+        groups[sec].sort()
+    return groups
     pass
 
 
 def section_averages(students):
-    # TODO
+    totals = {}
+    counts = {}
+    for s in students:
+        sec = s["section"]
+        avg = sum(s["scores"]) / len(s["scores"])
+        if sec not in totals:
+            totals[sec] = 0.0
+            counts[sec] = 0
+        totals[sec] = totals[sec] + avg
+        counts[sec] = counts[sec] + 1
+    result = {}
+    for sec in totals:
+        result[sec] = round(totals[sec] / counts[sec], 2)
+    return result
     pass
 
 
 def most_improved(before, after):
-    # TODO
+    if not before or not after:
+        return None
+    before_avg = {}
+    for s in before:
+        before_avg[s["name"]] = sum(s["scores"]) / len(s["scores"])
+    best_name = None
+    best_gain = None
+    for s in after:
+        name = s["name"]
+        after_avg = sum(s["scores"]) / len(s["scores"])
+        gain = round(after_avg - before_avg[name], 2)
+        if best_gain is None or gain > best_gain or (gain == best_gain and name < best_name):
+            best_gain = gain
+            best_name = name
+    return(best_name, best_gain)
     pass
