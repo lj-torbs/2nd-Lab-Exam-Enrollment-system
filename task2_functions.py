@@ -21,7 +21,6 @@
 #      That is: last 2 digits of the year, a dash, the first letter of the last name and of the
 #      first name in capitals, a dash, and the number padded with zeros to 4 digits.
 
-
 def letter_grade(avg):
     if avg >= 90:
         return "A"
@@ -55,3 +54,13 @@ def student_id(last, first, year, number):
     yr = str(year)[-2:]
     initials = f"{last.strip()[0]}{first.strip()[0]}".upper()
     return f"{yr}-{initials}-{number:04d}"
+
+
+if __name__ == "__main__":
+    print(letter_grade(92))
+    print(letter_grade(85.5))
+    print(average([80, 90, 100], drop_lowest=True))
+    print(average([88], drop_lowest=True))
+    print(average([]))
+    print(format_name("  dela CRUZ,  juan  carlo "))
+    print(student_id("Cruz", "Juan", 2026, 7))
