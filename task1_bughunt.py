@@ -10,15 +10,28 @@
 #
 # Your commit message must say what the bugs were (example: "Fix class_stats bugs: ...").
 
-def class_stats(scores):
-    highest = 0
-    lowest = 0
-    total = 0
-    for i in range(1, len(scores)):
-        if scores[i] > highest:
-            highest = scores[i]
-        if scores[i] < lowest:
-            lowest = scores[i]
-        total = total + scores[i]
-    average = total // len(scores)
-    return highest, lowest, average
+def  class_stats(scores):
+    if not scores:
+        raise ValueError("scores must no be empty")
+
+    highest = scores[0]
+    lowest = scores[0]
+    total = scores[0]
+
+    for score in scores[1:]:
+        if score > highest:
+            highest = score
+        if score < lowest:
+            lowest = score
+        total += score
+    
+    average = round(total / len(scores), 2)
+    return highest, lowest, average        
+
+if __name__ == "__main__":
+    assert class_stats([70, 80, 90]) == (90, 70, 80.0)
+    assert class_stats([85]) == (85, 85, 85.0)
+    assert class_stats([70, 71, 72]) == (72, 70, 71.0)
+    assert class_stats([-10, -20, -30]) == (-10, -30, -20.0)
+    assert class_stats([100, 99, 98, 97]) == (100, 97, 98.5)
+    print("All tests passed!")
