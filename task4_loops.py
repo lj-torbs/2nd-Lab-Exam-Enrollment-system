@@ -41,3 +41,75 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+class_sections = {}
+
+while True:
+    user_input = input()
+    details = user_input.split()
+
+    if not details:
+        continue
+
+    action = details[0].upper()
+
+    if action == "QUIT":
+        print("Goodbye")
+        break
+
+    elif action == "ENROLL":
+        if len(details) < 3:
+            print("Missing details")
+            continue
+
+        section_name = details[1].upper()
+        student_name = " ".join(details[2:]).title()
+
+        enrolled_students = class_sections.setdefault(section_name, [])
+
+        if student_name in enrolled_students:
+            print("Already enrolled: " + student_name)
+
+        elif len(enrolled_students) == 3:
+            print("Section " + section_name + " is full")
+
+        else:
+            enrolled_students.append(student_name)
+            print("Enrolled: " + student_name + " in " + section_name)
+
+    elif action == "DROP":
+        if len(details) < 3:
+            print("Missing details")
+            continue
+
+        section_name = details[1].upper()
+        student_name = " ".join(details[2:]).title()
+
+        enrolled_students = class_sections.get(section_name, [])
+
+        if student_name in enrolled_students:
+            enrolled_students.remove(student_name)
+            print("Dropped: " + student_name + " from " + section_name)
+
+        else:
+            print("Not found: " + student_name + " in " + section_name)
+
+    elif action == "LIST":
+        if len(details) < 2:
+            print("Missing details")
+            continue
+
+        section_name = details[1].upper()
+        enrolled_students = sorted(class_sections.get(section_name, []))
+
+        if not enrolled_students:
+            print(section_name + " (0/3): empty")
+
+        else:
+            print(section_name + " (" + str(len(enrolled_students)) + "/3): " + ", ".join(enrolled_students))
+
+    elif action == "COUNT":
+        student_total = sum(len(group) for group in class_sections.values())
+        print("Total enrolled: " + str(student_total))
+
+    else:
+        print("Unknown command: " + action)
