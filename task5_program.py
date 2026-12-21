@@ -32,3 +32,188 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+
+def average(scores, drop_lowest=False):
+    if not scores:
+        return 0.0
+
+    values = scores.copy()
+
+    if drop_lowest and len(values) > 1:
+        values.remove(min(values))
+
+    return round(sum(values) / len(values), 2)
+
+
+def format_name(raw):
+    parts = raw.strip().split(",")
+
+    last = " ".join(parts[0].split()).title()
+    first = " ".join(parts[1].split()).title()
+
+    return f"{last}, {first}"
+
+
+def student_id(last, first, year, number):
+    year_part = str(year)[-2:]
+    initials = f"{last.strip()[0]}{first.strip()[0]}".upper()
+    number_part = f"{int(number):04d}"
+
+    return f"{year_part}-{initials}-{number_part}"
+
+
+def rank_students(students):
+    ranked = sorted(
+        students,
+        key=lambda s: (
+            -average(s["scores"]),
+            s["name"]
+        )
+    )
+    return [s["name"] for s in ranked]
+
+
+def honor_roll(students, minimum=90):
+    qualified = [
+        s["name"]
+        for s in students
+        if average(s["scores"]) >= minimum
+    ]
+    return sorted(qualified)
+
+
+def group_by_section(students):
+    sections = {}
+
+    for s in students:
+        sec = s["section"]
+
+        if sec not in sections:
+            sections[sec] = []
+
+        sections[sec].append(s["name"])
+
+    for sec in sections:
+        sections[sec].sort()
+
+    return sections
+
+
+def section_averages(students):
+    section_scores = {}
+
+    for s in students:
+        sec = s["section"]
+
+        if sec not in section_scores:
+            section_scores[sec] = []
+
+        section_scores[sec].append(average(s["scores"]))
+
+    return {
+        sec: round(sum(avgs) / len(avgs), 2)
+        for sec, avgs in section_scores.items()
+    }
+
+
+def most_improved(before, after):
+    before_avg = {
+        s["name"]: average(s["scores"])
+        for s in before
+    }
+
+    gains = []
+
+    for s in after:
+        name = s["name"]
+        after_avg = average(s["scores"])
+        gain = round(after_avg - before_avg[name], 2)
+        gains.append((name, gain))
+
+    return min(gains, key=lambda item: (-item[1], item[0]))
+
+n = int(input())
+
+students = []
+
+for i in range(n):
+    line = input()
+    name_part, score_part = line.split(";")
+
+    name = format_name(name_part)
+
+    scores = [
+        int(score.strip())
+        for score in score_part.split(",")
+        if score.strip()
+    ]
+
+    students.append({
+        "name": name,
+        "scores": scores
+    })
+
+
+ranked_students = sorted(
+    students,
+    key=lambda s: (-average(s["scores"]), s["name"])
+)
+
+
+previous_average = None
+rank = 0
+
+for i, student in enumerate(ranked_students):
+    avg = average(student["scores"])
+
+    if avg != previous_average:
+        rank = i + 1
+
+    grade = letter_grade(avg)
+
+    print(
+        f"{rank}. {student['name']} | "
+        f"{avg:.2f} | {grade}"
+    )
+
+    previous_average = avg
+
+
+print("---")
+
+if students:
+    class_avg = round(
+        sum(average(s["scores"]) for s in students) / len(students),
+        2
+    )
+
+    top_student = ranked_students[0]
+    top_average = average(top_student["scores"])
+
+    passed = sum(
+        1 for s in students
+        if average(s["scores"]) >= 60
+    )
+
+    failed = len(students) - passed
+
+    print(f"Class average: {class_avg:.2f}")
+    print(f"Highest: {top_student['name']} ({top_average:.2f})")
+    print(f"Passed: {passed} Failed: {failed}")
+else:
+    print("Class average: 0.00")
+    print("Highest: None")
+    print("Passed: 0 Failed: 0")
