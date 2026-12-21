@@ -41,3 +41,80 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+MAX_CAPACITY = 3
+
+
+def normalize_name(raw_name):
+    return " ".join(raw_name.strip().split()).title()
+
+
+def main():
+    sections = {}
+
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+
+        if not line.strip():
+            continue
+
+        parts = line.strip().split()
+        cmd = parts[0].upper()
+
+        if cmd == "QUIT":
+            print("Goodbye")
+            break
+
+        if cmd == "COUNT":
+            total = sum(len(students) for students in sections.values())
+            print(f"Total enrolled: {total}")
+
+        elif cmd == "LIST":
+            if len(parts) < 2:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            students = sorted(sections.get(section, []))
+            if not students:
+                print(f"{section} (0/{MAX_CAPACITY}): empty")
+            else:
+                print(f"{section} ({len(students)}/{MAX_CAPACITY}): {', '.join(students)}")
+
+        elif cmd == "ENROLL":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            student = normalize_name(" ".join(parts[2:]))
+            students = sections.setdefault(section, [])
+
+            if student in students:
+                print(f"Already enrolled: {student}")
+            elif len(students) >= MAX_CAPACITY:
+                print(f"Section {section} is full")
+            else:
+                students.append(student)
+                print(f"Enrolled: {student} in {section}")
+
+        elif cmd == "DROP":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            student = normalize_name(" ".join(parts[2:]))
+            students = sections.get(section, [])
+
+            if student in students:
+                students.remove(student)
+                print(f"Dropped: {student} from {section}")
+            else:
+                print(f"Not found: {student} in {section}")
+
+        else:
+            print(f"Unknown command: {cmd}")
+
+
+if __name__ == "__main__":
+    main()
