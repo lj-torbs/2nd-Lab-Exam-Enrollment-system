@@ -40,4 +40,57 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+CAPACITY = 3
+
+
+def main():
+    sections = {}
+    while True:
+        try:
+            parts = input().split()
+        except EOFError:
+            break
+        if not parts:
+            continue
+
+        command = parts[0].upper()
+        if command == "QUIT":
+            print("Goodbye")
+            break
+        if command == "COUNT":
+            total = sum(len(names) for names in sections.values())
+            print(f"Total enrolled: {total}")
+            continue
+        if command not in ("ENROLL", "DROP", "LIST"):
+            print(f"Unknown command: {command}")
+            continue
+        if len(parts) < 2 or (command != "LIST" and len(parts) < 3):
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        names = sections.setdefault(section, [])
+        if command == "LIST":
+            roster = ", ".join(sorted(names)) if names else "empty"
+            print(f"{section} ({len(names)}/{CAPACITY}): {roster}")
+            continue
+
+        name = " ".join(parts[2:]).title()
+        if command == "ENROLL":
+            if name in names:
+                print(f"Already enrolled: {name}")
+            elif len(names) >= CAPACITY:
+                print(f"Section {section} is full")
+            else:
+                names.append(name)
+                print(f"Enrolled: {name} in {section}")
+        elif command == "DROP":
+            if name in names:
+                names.remove(name)
+                print(f"Dropped: {name} from {section}")
+            else:
+                print(f"Not found: {name} in {section}")
+
+
+if __name__ == "__main__":
+    main()

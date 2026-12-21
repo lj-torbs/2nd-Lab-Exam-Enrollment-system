@@ -31,4 +31,58 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    if avg >= 80:
+        return "B"
+    if avg >= 70:
+        return "C"
+    if avg >= 60:
+        return "D"
+    return "F"
+
+
+def format_name(raw):
+    last, first = raw.split(",", 1)
+    last = " ".join(last.split()).title()
+    first = " ".join(first.split()).title()
+    return f"{last}, {first}"
+
+
+def main():
+    count = int(input())
+    students = []
+    for _ in range(count):
+        raw_name, raw_scores = input().split(";", 1)
+        scores = [int(score) for score in raw_scores.split(",") if score.strip()]
+        avg = round(sum(scores) / len(scores), 2) if scores else 0.0
+        students.append((format_name(raw_name), avg))
+
+    students.sort(key=lambda student: (-student[1], student[0]))
+    previous_avg = None
+    passed = 0
+    total = 0
+    for position, (name, avg) in enumerate(students, start=1):
+        if avg != previous_avg:
+            rank = position
+            previous_avg = avg
+        print(f"{rank}. {name} | {avg:.2f} | {letter_grade(avg)}")
+        total += avg
+        if avg >= 60:
+            passed += 1
+
+    class_avg = total / count if count else 0.0
+    print("---")
+    print(f"Class average: {class_avg:.2f}")
+    if students:
+        top_name, top_avg = students[0]
+        print(f"Highest: {top_name} ({top_avg:.2f})")
+    else:
+        print("Highest: N/A")
+    print(f"Passed: {passed} Failed: {count - passed}")
+
+
+if __name__ == "__main__":
+    main()
