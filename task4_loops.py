@@ -41,3 +41,77 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+
+
+LIMIT = 3
+sections = {}
+
+
+
+def clean_name(words):
+    return " ".join(w.capitalize() for w in words)
+
+
+def handle_enroll(parts):
+    if len(parts) < 3:
+        return "Missing details"
+    section = parts[1].upper()
+    name = clean_name(parts[2:])
+    members = sections.setdefault(section, [])
+    if name in members:
+        return "Already enrolled: " + name
+    if len(members) >= LIMIT:
+        return "Section {} is full".format(section)
+    members.append(name)
+    return "Enrolled: {} in {}".format(name, section)
+
+
+def handle_drop(parts):
+    if len(parts) < 3:
+        return "Missing details"
+    section = parts[1].upper()
+    name = clean_name(parts[2:])
+    members = sections.get(section, [])
+    if name not in members:
+        return "Not found: {} in {}".format(name, section)
+    members.remove(name)
+    return "Dropped: {} from {}".format(name, section)
+
+
+def handle_list(parts):
+    if len(parts) < 2:
+        return "Missing details"
+    section = parts[1].upper()
+    members = sections.get(section, [])
+    if not members:
+        return "{} (0/{}): empty".format(section, LIMIT)
+    return "{} ({}/{}): {}".format(section, len(members), LIMIT, ", ".join(sorted(members)))
+
+
+def handle_count():
+    total = sum(len(members) for members in sections.values())
+    return "Total enrolled: {}".format(total)
+    
+    
+while True:
+    try:
+        line = input()
+    except (EOFError, StopIteration):
+        break
+    parts = line.split()
+    if not parts:
+        continue
+    command = parts[0].upper()
+    if command == "QUIT":
+        print("Goodbye")
+        break
+    elif command == "ENROLL":
+        print(handle_enroll(parts))
+    elif command == "DROP":
+        print(handle_drop(parts))
+    elif command == "LIST":
+        print(handle_list(parts))
+    elif command == "COUNT":
+        print(handle_count())
+    else:
+        print("Unknown command: " + command)
