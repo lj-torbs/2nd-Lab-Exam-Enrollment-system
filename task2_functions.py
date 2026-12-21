@@ -21,22 +21,58 @@
 #      That is: last 2 digits of the year, a dash, the first letter of the last name and of the
 #      first name in capitals, a dash, and the number padded with zeros to 4 digits.
 
-
 def letter_grade(avg):
-    # TODO
-    pass
-
-
+    if avg >= 90:
+        return "A"
+    if avg >= 80:
+        return "B"
+    if avg >= 70:
+        return "C"
+    if avg >= 60:
+        return "D"
+    return "F"
+    
 def average(scores, drop_lowest=False):
-    # TODO
-    pass
-
+    if not scores:
+        return 0.0
+        
+    items = list(scores)
+    if drop_lowest and len(items) > 1:
+        items.remove(min(items))
+    return round(sum(items) / len(items), 2)
 
 def format_name(raw):
-    # TODO
-    pass
+    parts = raw.split(",", 1)
+    formatted_parts = [" ".join(part.split()).title() for part in parts]
+    return ", ".join(formatted_parts)
 
 
 def student_id(last, first, year, number):
-    # TODO
-    pass
+    last_clean = last.strip()
+    first_clean = first.strip()
+    last_initial = last_clean[0].upper() if last_clean else ""
+    first_initial = first_clean[0].upper() if first_clean else ""
+    year_part = f"{abs(int(year)) % 100:02d}"
+    initials = f"{last_initial}{first_initial}"
+    number_part = f"{int(number):04d}"
+    return f"{year_part}-{initials}-{number_part}"
+
+
+if __name__ == "__main__":
+    assert letter_grade(95) == "A"
+    assert letter_grade(89.99) == "B"
+    assert letter_grade(70) == "C"
+    assert letter_grade(65) == "D"
+    assert letter_grade(59.9) == "F"
+
+    scores = [70, 80, 90, 70]
+    assert average(scores) == 77.5
+    assert average(scores, drop_lowest=True) == 80.0
+    assert scores == [70, 80, 90, 70]
+    assert average([85], drop_lowest=True) == 85.0
+    assert average([]) == 0.0
+
+    assert format_name("  dela CRUZ,  juan  carlo ") == "Dela Cruz, Juan Carlo"
+
+    assert student_id("Cruz", "Juan", 2026, 7) == "26-CJ-0007"
+    print("All tests passed!")
