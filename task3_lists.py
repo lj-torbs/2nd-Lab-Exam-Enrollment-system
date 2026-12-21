@@ -30,24 +30,64 @@
 
 def rank_students(students):
     # TODO
+ 	ranked = sorted(
+        students,
+        key=lambda s: (-(sum(s["scores"])/len(s["scores"])),s["name"]),
+    )
+    return[s["name"]for s in ranked]
     pass
 
 
 def honor_roll(students, minimum=90):
     # TODO
+	qualified = [
+        s["name"]
+        for s in students
+        if(sum(s["scores"])/ len(s["scores"])) >= minimum
+    ]
+    return sorted(qualified)
     pass
 
 
 def group_by_section(students):
     # TODO
+ 	sections = {}
+    for s in students:
+        sec = s["section"]
+        if sec not in sections:
+            sections[sec] = []
+        sections[sec].append(s["name"])
+    for sec in sections:
+        sections[sec].sort()
+    return sections
     pass
 
 
 def section_averages(students):
     # TODO
+section_scores = {}
+    for s in students:
+        sec = s["section"]
+        if sec not in section_scores:
+            section_scores[sec] = []
+        section_scores[sec].append(sum(s["scores"])/ len(s["scores"]))
+    return {
+        sec: round(sum(avgs)/ len(avgs),2)
+        for sec, avgs in section_scores.items()
+    }
     pass
 
 
 def most_improved(before, after):
     # TODO
+	before_avg = {
+        s["name"]: sum(s["scores"])/ len(s["scores"]) for s in before
+    }
+    gains = []
+    for s in after:
+        name = s["name"]
+        after_avg = sum(s["scores"])/ len(s["scores"])
+        gain =round(after_avg - before_avg[name],2)
+        gains.append((name,gain))
+    return min(gains, key=lambda item: (-item[1],item[0]))
     pass
