@@ -40,4 +40,81 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+MAX_CAPACITY = 3
+
+
+def _normalize_name(raw_name):
+    return " ".join(raw_name.strip().split()).title()
+
+
+def main():
+    sections = {}
+
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        parts = stripped.split()
+        cmd = parts[0].upper()
+
+        if cmd == "QUIT":
+            print("Goodbye")
+            break
+
+        if cmd == "COUNT":
+            total = sum(len(students) for students in sections.values())
+            print(f"Total enrolled: {total}")
+            continue
+
+        if cmd == "LIST":
+            if len(parts) < 2:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            enrolled = sorted(sections.get(section, set()))
+            if not enrolled:
+                print(f"{section} (0/{MAX_CAPACITY}): empty")
+            else:
+                names_str = ", ".join(enrolled)
+                print(f"{section} ({len(enrolled)}/{MAX_CAPACITY}): {names_str}")
+            continue
+
+        if cmd in ("ENROLL", "DROP"):
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            student = _normalize_name(" ".join(parts[2:]))
+            if not student:
+                print("Missing details")
+                continue
+
+            enrolled = sections.setdefault(section, set())
+
+            if cmd == "ENROLL":
+                if student in enrolled:
+                    print(f"Already enrolled: {student}")
+                elif len(enrolled) >= MAX_CAPACITY:
+                    print(f"Section {section} is full")
+                else:
+                    enrolled.add(student)
+                    print(f"Enrolled: {student} in {section}")
+            else:
+                if student in enrolled:
+                    enrolled.remove(student)
+                    print(f"Dropped: {student} from {section}")
+                else:
+                    print(f"Not found: {student} in {section}")
+            continue
+
+        print(f"Unknown command: {cmd}")
+
+
+if __name__ == "__main__":
+    main()
