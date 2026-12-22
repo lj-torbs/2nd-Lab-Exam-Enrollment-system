@@ -27,16 +27,32 @@ def add_student():
 
     print("Student added successfully!")
     
-    
+def view_students():
+    if not students:
+        print("No students found.")
+        return
+
+    for student in students:
+        print("\n-------------------------")
+        print(f"ID: {student['id']}")
+        print(f"Name: {student['name']}")
+        print(f"Course: {student['course']}")
+        print(f"Year Level: {student['year']}")
+        
+        
 while True:
     print("\n===== STUDENT ENROLLMENT SYSTEM =====")
     print("1. Add Student")
+    print("2. View All Students")
     print("0. Exit")
 
     choice = input("Enter your choice: ").strip()
 
     if choice == "1":
         add_student()
+        
+    elif choice == "2":
+        view_students()
         
     elif choice == "0":
         print("Thank you for using the system!")
