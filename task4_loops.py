@@ -40,4 +40,71 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}
+
+while True:
+    command = input().strip()
+
+    if command == "":
+        continue
+    
+    parts = command.split()
+    action = parts[0].upper()
+
+    if action == "QUIT":
+        print("Goodbye")
+        break
+
+    elif action == "COUNT":
+        total = 0
+
+        for students in sections.values():
+            total += len(students)
+
+        print(f"Total enrolled: {total}")
+
+    elif action == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        students = sections.get(section, [])
+
+        if students:
+            names = ", ".join(sorted(students))
+            print(f"{section} ({len(students)}/3): {names}")
+        else:
+            print(f"{section} (0/3): empty")
+
+    elif action == "ENROLL" or action == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+
+        if section not in sections:
+            sections[section] = []
+
+        students = sections[section]
+
+        if action == "ENROLL":
+            if name in students:
+                print(f"Already enrolled: {name}")
+            elif len(students) >= 3:
+                print(f"Section {section} is full")
+            else:
+                students.append(name)
+                print(f"Enrolled: {name} in {section}")
+
+        elif action == "DROP":
+            if name in students:
+                students.remove(name)
+                print(f"Dropped: {name} from {section}")
+            else:
+                print(f"Not found {name} in {section}")
+
+    else:
+        print(f"Unknown command: {action}")
