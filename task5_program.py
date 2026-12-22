@@ -31,4 +31,72 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    if avg >= 80:
+        return "B"
+    if avg >= 70:
+        return "C"
+    if avg >= 60:
+        return "D"
+    return "F"
+
+
+def format_name(raw):
+    if "," not in raw:
+        return " ".join(raw.strip().title().split())
+    last, first = raw.split(",", 1)
+    last_clean = " ".join(last.strip().split()).title()
+    first_clean = " ".join(first.strip().split()).title()
+    return f"{last_clean}, {first_clean}"
+
+
+def main():
+    first_line = input().strip()
+    if not first_line:
+        return
+    n = int(first_line)
+
+    students = []
+    for _ in range(n):
+        line = input().strip()
+        if not line:
+            continue
+        raw_name, raw_scores = line.split(";", 1)
+        name = format_name(raw_name)
+        scores = [int(x.strip()) for x in raw_scores.split(",") if x.strip()]
+        avg = round(sum(scores) / len(scores), 2) if scores else 0.0
+        grade = letter_grade(avg)
+        students.append({"name": name, "avg": avg, "grade": grade})
+
+    students.sort(key=lambda s: (-s["avg"], s["name"]))
+
+    ranked = []
+    prev_avg = None
+    for idx, s in enumerate(students, start=1):
+        if prev_avg is not None and s["avg"] == prev_avg:
+            rank = ranked[-1][0]
+        else:
+            rank = idx
+        prev_avg = s["avg"]
+        ranked.append((rank, s))
+
+    for rank, s in ranked:
+        print(f"{rank}. {s['name']} | {s['avg']:.2f} | {s['grade']}")
+
+    print("---")
+
+    if students:
+        class_avg = round(sum(s["avg"] for s in students) / len(students), 2)
+        top = students[0]
+        passed = sum(1 for s in students if s["avg"] >= 60.0)
+        failed = len(students) - passed
+
+        print(f"Class average: {class_avg:.2f}")
+        print(f"Highest: {top['name']} ({top['avg']:.2f})")
+        print(f"Passed: {passed} Failed: {failed}")
+
+
+if __name__ == "__main__":
+    main()
