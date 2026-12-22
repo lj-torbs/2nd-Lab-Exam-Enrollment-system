@@ -40,4 +40,58 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}
+
+while True:
+    try:
+        line = input().strip()
+    except EOFError:
+        break
+    if not line:
+        continue
+    parts = line.split()
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Goodbye")
+        break
+
+    elif command == "ENROLL" or command == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        members = sections.setdefault(section, [])
+        if command == "ENROLL":
+            if name in members:
+                print("Already enrolled: " + name)
+            elif len(members) >= 3:
+                print("Section " + section + " is full")
+            else:
+                members.append(name)
+                print("Enrolled: " + name + " in " + section)
+        else:
+            if name in members:
+                members.remove(name)
+                print("Dropped: " + name + " from " + section)
+            else:
+                print("Not found: " + name + " in " + section)
+
+    elif command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        members = sorted(sections.get(section, []))
+        if members:
+            print(section + " (" + str(len(members)) + "/3): " + ", ".join(members))
+        else:
+            print(section + " (0/3): empty")
+
+    elif command == "COUNT":
+        total = sum(len(m) for m in sections.values())
+        print("Total enrolled: " + str(total))
+
+    else:
+        print("Unknown command: " + command)
