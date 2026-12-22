@@ -78,12 +78,46 @@ def enroll_student():
 
     print("Enrollment successful!")
         
-        
+def drop_subject():
+    student_id = input("Enter Student ID: ").strip()
+
+    student = None
+
+    for s in students:
+        if s["id"] == student_id:
+            student = s
+            break
+
+    if student is None:
+        print("Student not found!")
+        return
+
+    if not student["enrolled_subjects"]:
+        print("Student has no enrolled subjects.")
+        return
+
+    print("\nEnrolled Subjects:")
+
+    for subject in student["enrolled_subjects"]:
+        print(f"{subject['code']} - {subject['name']}")
+
+    code = input("Enter Subject Code to drop: ").strip().upper()
+
+    for subject in student["enrolled_subjects"]:
+        if subject["code"] == code:
+            student["enrolled_subjects"].remove(subject)
+            print("Subject dropped successfully!")
+            return
+
+    print("Subject not found!")
+    
+    
 while True:
     print("\n===== STUDENT ENROLLMENT SYSTEM =====")
     print("1. Add Student")
     print("2. View All Students")
     print("3. Enroll Student in a Subject")
+    print("4. Drop a Subject")
     print("0. Exit")
 
     choice = input("Enter your choice: ").strip()
@@ -96,6 +130,9 @@ while True:
         
     elif choice == "3":
         enroll_student()
+        
+    elif choice == "4":
+        drop_subject()
         
     elif choice == "0":
         print("Thank you for using the system!")
