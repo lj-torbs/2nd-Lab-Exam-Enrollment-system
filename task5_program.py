@@ -32,3 +32,46 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+
+def format_name(raw):
+    last, first = raw.split(",")
+    last = " ".join(last.split()).title()
+    first = " ".join(first.split()).title()
+    return f"{last}, {first}"
+
+
+students = []
+for _ in range(int(input())):
+    raw_name, raw_scores = input().split(";")
+    scores = [int(x) for x in raw_scores.split(",")]
+    avg = round(sum(scores) / len(scores), 2)
+    students.append((format_name(raw_name), avg))
+
+students.sort(key=lambda s: (-s[1], s[0]))
+
+rank = 0
+previous = None
+for position, (name, avg) in enumerate(students, start=1):
+    if avg != previous:
+        rank = position
+        previous = avg
+    print(f"{rank}. {name} | {avg:.2f} | {letter_grade(avg)}")
+
+print("---")
+class_avg = sum(avg for name, avg in students) / len(students)
+print(f"Class average: {class_avg:.2f}")
+print(f"Highest: {students[0][0]} ({students[0][1]:.2f})")
+passed = sum(1 for name, avg in students if avg >= 60)
+print(f"Passed: {passed} Failed: {len(students) - passed}")
