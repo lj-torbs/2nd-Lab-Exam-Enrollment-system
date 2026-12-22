@@ -41,3 +41,75 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+enrollments = {}
+
+while True:
+    parts = input().split()
+    
+    if len(parts) == 0:
+        continue
+    
+    command = parts[0].upper()
+    
+    if command == "ENROLL":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        
+        if section not in enrollments:
+            enrollments[section] = []
+        
+        if name in enrollments[section]:
+            print(f"Already enrolled: {name}")
+        elif len(enrollments[section]) >= 3:
+            print(f"Section {section} is full")
+        else:
+            enrollments[section].append(name)
+            print(f"Enrolled: {name} in {section}")
+    
+    elif command == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        
+        if section in enrollments and name in enrollments[section]:
+            enrollments[section].remove(name)
+            print(f"Dropped: {name} from {section}")
+        else:
+            print(f"Not found: {name} in {section}")
+            
+    elif command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        
+        section = parts[1].upper()
+        students = sorted(enrollments.get(section, []))
+        
+        if students:
+            names = ", ".join(students)
+        else:
+            names = "empty"
+            
+        print(f"{section} ({len(students)}/3): {names}")
+        
+    elif command == "COUNT":
+        total = 0
+        
+        for section in enrollments:
+            total += len(enrollments[section])
+            
+        print(f"Total enrolled: {total}")
+    
+    elif command == "QUIT":
+        print("Goodbye")
+        break
+    
+    else:
+        print(f"Unknown command: {command}")
