@@ -29,25 +29,72 @@
 
 
 def rank_students(students):
-    # TODO
-    pass
+    pairs = []
+    for i in range(len(students)):
+        average = sum(students[i]["scores"]) / len(students[i]["scores"])
+        pairs.append((-average, students[i]["name"]))
+    pairs.sort()
+
+    names = []
+    for i in range(len(pairs)):
+        names.append(pairs[i][1])
+    return names
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    names = []
+    for i in range(len(students)):
+        average = sum(students[i]["scores"]) / len(students[i]["scores"])
+        if average >= minimum:
+            names.append(students[i]["name"])
+    names.sort()
+    return names
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    groups = {}
+    for i in range(len(students)):
+        section = students[i]["section"]
+        if section not in groups:
+            groups[section] = []
+        groups[section].append(students[i]["name"])
+
+    for section in groups:
+        groups[section].sort()
+    return groups
+    
 
 
 def section_averages(students):
-    # TODO
-    pass
+    averages = {}
+    for i in range(len(students)):
+        section = students[i]["section"]
+        average = sum(students[i]["scores"]) / len(students[i]["scores"])
+        if section not in averages:
+            averages[section] = []
+        averages[section].append(average)
+
+    for section in averages:
+        averages[section] = round(sum(averages[section]) / len(averages[section]), 2)
+    return averages
+    
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    old_averages = {}
+    for i in range(len(before)):
+        average = sum(before[i]["scores"]) / len(before[i]["scores"])
+        old_averages[before[i]["name"]] = average
+
+    best_name = None
+    best_gain = None
+    for i in range(len(after)):
+        name = after[i]["name"]
+        average = sum(after[i]["scores"]) / len(after[i]["scores"])
+        gain = round(average - old_averages[name], 2)
+        if (best_gain is None or gain > best_gain
+                or (gain == best_gain and name < best_name)):
+            best_name = name
+            best_gain = gain
+    return best_name, best_gain
+    
