@@ -127,7 +127,35 @@ def search_student():
 
     if not found:
         print("Student not found!")
+        
+def view_enrollment():
+    student_id = input("Enter Student ID: ").strip()
 
+    student = None
+
+    for s in students:
+        if s["id"] == student_id:
+            student = s
+            break
+
+    if student is None:
+        print("Student not found!")
+        return
+
+    print(f"\nStudent: {student['name']}")
+    print("\nEnrolled Subjects:")
+
+    total_units = 0
+
+    if not student["enrolled_subjects"]:
+        print("No enrolled subjects.")
+
+    for subject in student["enrolled_subjects"]:
+        print(f"{subject['code']} - {subject['name']} - {subject['units']} units")
+        total_units += subject["units"]
+
+    print(f"\nTotal Units: {total_units}")
+    
     
 while True:
     print("\n===== STUDENT ENROLLMENT SYSTEM =====")
@@ -136,6 +164,7 @@ while True:
     print("3. Enroll Student in a Subject")
     print("4. Drop a Subject")
     print("5. Search Student")
+    print("6. View Student Enrollment")
     print("0. Exit")
 
     choice = input("Enter your choice: ").strip()
@@ -154,6 +183,9 @@ while True:
         
     elif choice == "5":
         search_student()
+        
+    elif choice == "6":
+        view_enrollment()
         
     elif choice == "0":
         print("Thank you for using the system!")
