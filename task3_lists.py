@@ -29,25 +29,105 @@
 
 
 def rank_students(students):
-    # TODO
-    pass
+    ranked = []
 
+    for student in students:
+        scores = student["scores"]
+        avg = sum(scores) / len(scores)
+        ranked.append((student["name"], avg))
+
+    ranked.sort(key=lambda x: (-x[1], x[0]))
+
+    names = []
+
+    for student in ranked:
+        names.append(student[0])
+
+    return names
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    names = []
+
+    for student in students:
+        scores = student["scores"]
+        avg = sum(scores) / len(scores)
+
+        if avg >= minimum:
+            names.append(student["name"])
+
+    names.sort()
+
+    return names
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    groups = {}
+
+    for student in students:
+        section = student["section"]
+        name = student["name"]
+
+        if section not in groups:
+            groups[section] = []
+
+        groups[section].append(name)
+
+    for section in groups:
+        groups[section].append(name)
+
+    return groups
 
 
 def section_averages(students):
-    # TODO
-    pass
+    sections = {}
+
+    for student in students:
+        section = student["section"]
+        scores = student["scores"]
+        avg = sum(scores) / len(scores)
+
+        if section not in sections:
+            sections[section] = []
+
+        sections[section].append(avg)
+
+    result = {}
+
+    for section in sections:
+        result[section] = round(
+            sum(sections[section]) / len(sections[section]), 2
+        )
+
+        return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    gains = []
+
+    for old_student in before:
+        name = old_student["name"]
+
+        old_avg = sum(old_student["scores"]) / len(old_student["scores"])
+
+        for new_student in after:
+            if new_student["name"] == name:
+                new_avg = sum(new_student["scores"]) / len(new_student["scores"])
+
+                gain = round(new_avg - old_avg, 2)
+
+                gains.append((name, gain))
+                break
+    gains.sort(key=lambda x: (-x[1], x[0]))
+    return gains[0]
+
+if __name__ == "__main__":
+    students = [
+        {"name": "Ana Lim", "section": "9A", "scores": [90, 95, 100]},
+        {"name": "Ben Cruz", "section": "9B", "scores": [80, 85, 90]},
+        {"name": "Cara Diaz", "section": "9A", "scores": [95, 90, 100]},
+    ]
+
+    print(rank_students(students))
+    print(honor_roll(students))
+    print(group_by_section(students))
+    print(section_averages(students))
