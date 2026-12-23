@@ -40,4 +40,49 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}
+
+while True:
+    line = input()
+    parts = line.strip().split()
+    if not parts:
+        continue
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Goodbye")
+        break
+    if command == "COUNT":
+        print(f"Total enrolled: {sum(len(names) for names in sections.values())}")
+        continue
+    if command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        names = sorted(sections.get(section, []))
+        listing = ", ".join(names) if names else "empty"
+        print(f"{section} ({len(names)}/3): {listing}")
+        continue
+    if command in ("ENROLL", "DROP"):
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        names = sections.setdefault(section, [])
+        if command == "ENROLL":
+            if name in names:
+                print(f"Already enrolled: {name}")
+            elif len(names) >= 3:
+                print(f"Section {section} is full")
+            else:
+                names.append(name)
+                print(f"Enrolled: {name} in {section}")
+        elif name in names:
+            names.remove(name)
+            print(f"Dropped: {name} from {section}")
+        else:
+            print(f"Not found: {name} in {section}")
+        continue
+    print(f"Unknown command: {command}")
