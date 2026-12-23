@@ -40,4 +40,58 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}
+
+while True:
+    command = input().strip()
+    if not command:
+        continue
+
+    parts = command.split(maxsplit=2)
+    action = parts[0].upper()
+
+    if action == "QUIT":
+        print("Goodbye")
+        break
+    elif action == "ENROLL":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = parts[2].title()
+        if section not in sections:
+            sections[section] = []
+        if name in sections[section]:
+            print(f"Already enrolled: {name}")
+        elif len(sections[section]) >= 3:
+            print(f"Section {section} is full")
+        else:
+            sections[section].append(name)
+            print(f"Enrolled: {name} in {section}")
+    elif action == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = parts[2].title()
+        if section in sections and name in sections[section]:
+            sections[section].remove(name)
+            print(f"Dropped: {name} from {section}")
+        else:
+            print(f"Not found: {name} in {section}")
+    elif action == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        if section in sections and sections[section]:
+            names = sorted(sections[section])
+            print(f"{section} ({len(names)}/3): {', '.join(names)}")
+        else:
+            print(f"{section} (0/3): empty")
+    elif action == "COUNT":
+        total_enrolled = sum(len(students) for students in sections.values())
+        print(f"Total enrolled: {total_enrolled}")
+    else:
+        print(f"Unknown command: {action}") 
+
