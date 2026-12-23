@@ -41,3 +41,52 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+sections = {}  # section name -> list of student names
+
+while True:
+    parts = input().split()  # split() also removes extra spaces
+    if len(parts) == 0:
+        continue  # ignore blank lines
+
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Goodbye")
+        break
+    elif command == "COUNT":
+        total = 0
+        for names in sections.values():
+            total += len(names)
+        print(f"Total enrolled: {total}")
+    elif command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        names = sorted(sections.get(section, []))
+        shown = ", ".join(names) if names else "empty"
+        print(f"{section} ({len(names)}/3): {shown}")
+    elif command == "ENROLL" or command == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        names = sections.get(section, [])
+        if command == "ENROLL":
+            if name in names:  # check this before "full"
+                print(f"Already enrolled: {name}")
+            elif len(names) >= 3:
+                print(f"Section {section} is full")
+            else:
+                names.append(name)
+                sections[section] = names
+                print(f"Enrolled: {name} in {section}")
+        else:
+            if name in names:
+                names.remove(name)
+                print(f"Dropped: {name} from {section}")
+            else:
+                print(f"Not found: {name} in {section}")
+    else:
+        print(f"Unknown command: {command}")
