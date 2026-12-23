@@ -21,22 +21,49 @@
 #      That is: last 2 digits of the year, a dash, the first letter of the last name and of the
 #      first name in capitals, a dash, and the number padded with zeros to 4 digits.
 
-
 def letter_grade(avg):
-    # TODO
-    pass
-
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
 
 def average(scores, drop_lowest=False):
-    # TODO
-    pass
-
+    if not scores:
+        return 0.0
+    
+    # copy so we don't change the original list
+    working = list(scores)
+    
+    if drop_lowest and len(working) > 1:
+        working.remove(min(working))
+    
+    return round(sum(working) / len(working), 2)
 
 def format_name(raw):
-    # TODO
-    pass
-
+    last_part, first_part = raw.split(",", 1)
+    
+    # split() removes extra spaces, title() fixes capitalization
+    last = " ".join(last_part.split()).title()
+    first = " ".join(first_part.split()).title()
+    
+    return f"{last}, {first}"
 
 def student_id(last, first, year, number):
-    # TODO
-    pass
+    yy = str(year)[-2:]
+    initials = last.strip()[0].upper() + first.strip()[0].upper()
+    return f"{yy}-{initials}-{number:04d}"
+
+if __name__ == "__main__":
+    print(letter_grade(89.99))  # B
+    print(average([80, 90, 70]))  # 80.0
+    print(average([80, 90, 70], drop_lowest=True))  # 85.0
+    print(average([], drop_lowest=True))  # 0.0
+    print(average([85], drop_lowest=True))  # 85.0
+    print(format_name("  dela CRUZ,  juan   carlo "))  # Dela Cruz, Juan Carlo
+    print(student_id("Cruz", "Juan", 2026, 7))  # 26-CJ-0007

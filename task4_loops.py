@@ -40,4 +40,63 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+sections = {}  # section -> list of names
+
+while True:
+    try:
+        line = input()
+    except EOFError:
+        break
+
+    if not line.strip():
+        continue
+
+    parts = line.split()
+    command = parts[0].upper()
+
+    if command == "QUIT":
+        print("Goodbye")
+        break
+
+    elif command == "COUNT":
+        total = sum(len(names) for names in sections.values())
+        print(f"Total enrolled: {total}")
+
+    elif command == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+        else:
+            section = parts[1].upper()
+            names = sorted(sections.get(section, []))
+            if names:
+                print(f"{section} ({len(names)}/3): {', '.join(names)}")
+            else:
+                print(f"{section} (0/3): empty")
+
+    elif command in ("ENROLL", "DROP"):
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+        
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        roster = sections.setdefault(section, [])
+
+        if command == "ENROLL":
+            if name in roster:
+                print(f"Already enrolled: {name}")
+            elif len(roster) >= 3:
+                print(f"Section {section} is full")
+            else:
+                roster.append(name)
+                print(f"Enrolled: {name} in {section}")
+        
+        else:  # DROP
+            if name in roster:
+                roster.remove(name)
+                print(f"Dropped: {name} from {section}")
+            else:
+                print(f"Not found: {name} in {section}")
+
+    else:
+        print(f"Unknown command: {command}")
