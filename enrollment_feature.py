@@ -1,3 +1,4 @@
+
 students = []
 
 subjects = [
@@ -121,6 +122,28 @@ def drop_subject():
     print("Subject not found in student's enrollment.")
 
 
+def search_student():
+    search = input("Enter Student ID or Name: ").strip().lower()
+
+    if not search:
+        print("Please enter a Student ID or Name.")
+        return
+
+    found = False
+
+    for student in students:
+        if search == student["id"].lower() or search in student["name"].lower():
+            print("\n--- STUDENT FOUND ---")
+            print("Student ID:", student["id"])
+            print("Name:", student["name"])
+            print("Course:", student["course"])
+            print("Year Level:", student["year"])
+            found = True
+
+    if not found:
+        print("No matching student found.")
+
+
 def main():
     while True:
         print("\n===== ENROLLMENT SYSTEM =====")
@@ -128,6 +151,7 @@ def main():
         print("2. View All Students")
         print("3. Enroll Student in Subject")
         print("4. Drop Subject")
+        print("5. Search Student by ID/Name")
         print("0. Exit")
 
         choice = input("Enter your choice: ").strip()
@@ -140,6 +164,8 @@ def main():
             enroll_student()
         elif choice == "4":
             drop_subject()
+        elif choice == "5":
+            search_student()
         elif choice == "0":
             print("Exiting Enrollment System...")
             break
