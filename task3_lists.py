@@ -27,27 +27,42 @@
 #      Find who gained the most: gain = after average - before average, rounded to 2 decimals.
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
+def get_average(student):
+    return sum(student["scores"]) / len(student["scores"])
 
-def rank_students(students):
-    # TODO
-    pass
-
+def rank_students(students):  
+    ranked = sorted(students, key=lambda s:(-get_average(s), s["name"]))
+    return [s["name"] for s in ranked]
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
-
+    return sorted([s["name"] for s in students if get_average(s) >= minimum])
 
 def group_by_section(students):
-    # TODO
-    pass
+    groups = {}
+    for s in students:
+        groups.setdefault(s["section"], []).append(s["name"])
+    for names in groups.values():
+        names.sort()
+    return groups
 
 
 def section_averages(students):
-    # TODO
-    pass
+    groups = {}
+    for s in students:
+        groups.setdefault(s["section"], []).append(get_average(s))
+    result = {}
+    for section, averages in groups.items():
+        result[section] = round(sum(averages) / len(averages), 2)
+    return result
+                         
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    old = {}
+    for s in before:
+        old[s["name"]] = get_average(s)
+    gains = []
+    for s in after:
+        gain = round(get_average(s) - old[s["name"]], 2)
+        gains.append((s["name"], gain))
+    return min(gains, key=lambda g: (-g[1], g[0]))
