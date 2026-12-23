@@ -41,3 +41,74 @@
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
 # TODO: write your program below
+
+MAX_CAPACITY = 3
+sections = {}
+
+while True:
+    try:
+        line = input()
+    except EOFError:
+        break
+
+    parts = line.split()
+    if not parts:
+        continue
+
+    cmd = parts[0].upper()
+
+    if cmd == "QUIT":
+        print("Goodbye")
+        break
+
+    elif cmd == "ENROLL":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        roster = sections.setdefault(section, [])
+
+        if name in roster:
+            print(f"Already enrolled: {name}")
+        elif len(roster) >= MAX_CAPACITY:
+            print(f"Section {section} is full")
+        else:
+            roster.append(name)
+            print(f"Enrolled: {name} in {section}")
+
+    elif cmd == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+        roster = sections.get(section, [])
+
+        if name in roster:
+            roster.remove(name)
+            print(f"Dropped: {name} from {section}")
+        else:
+            print(f"Not found: {name} in {section}")
+
+    elif cmd == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        roster = sorted(sections.get(section, []))
+
+        if not roster:
+            print(f"{section} (0/{MAX_CAPACITY}): empty")
+        else:
+            print(f"{section} ({len(roster)}/{MAX_CAPACITY}): {', '.join(roster)}")
+
+    elif cmd == "COUNT":
+        total = sum(len(roster) for roster in sections.values())
+        print(f"Total enrolled: {total}")
+
+    else:
+        print(f"Unknown command: {cmd}")

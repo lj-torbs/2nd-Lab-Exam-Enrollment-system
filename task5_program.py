@@ -32,3 +32,68 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+
+def format_name(raw):
+    last, first = raw.split(",")
+    clean_last = " ".join(last.split()).title()
+    clean_first = " ".join(first.split()).title()
+    return f"{clean_last}, {clean_first}"
+
+
+def main():
+    n = int(input().strip())
+    students = []
+
+    for _ in range(n):
+        line = input().strip()
+        raw_name, raw_scores = line.split(";")
+        name = format_name(raw_name)
+        scores = [int(s.strip()) for s in raw_scores.split(",") if s.strip()]
+        avg = round(sum(scores) / len(scores), 2)
+        grade = letter_grade(avg)
+        students.append({"name": name, "avg": avg, "grade": grade})
+
+    # Sort by best average first, then name A to Z for ties
+    students.sort(key=lambda s: (-s["avg"], s["name"]))
+
+    # 1. Print ranked student lines (equal averages share rank: 1, 1, 3)
+    prev_avg = None
+    rank = 0
+    for i, s in enumerate(students, start=1):
+        if s["avg"] != prev_avg:
+            rank = i
+            prev_avg = s["avg"]
+        print(f"{rank}. {s['name']} | {s['avg']:.2f} | {s['grade']}")
+
+    # 2. Divider line
+    print("---")
+
+    # 3. Class average (average of students' averages, rounded to 2 decimals)
+    class_avg = round(sum(s["avg"] for s in students) / len(students), 2)
+    print(f"Class average: {class_avg:.2f}")
+
+    # 4. Top student (first line of the table)
+    top = students[0]
+    print(f"Highest: {top['name']} ({top['avg']:.2f})")
+
+    # 5. Passed / Failed counts (>= 60.00 passes)
+    passed = sum(1 for s in students if s["avg"] >= 60.00)
+    failed = len(students) - passed
+    print(f"Passed: {passed} Failed: {failed}")
+
+
+if __name__ == "__main__":
+    main()
