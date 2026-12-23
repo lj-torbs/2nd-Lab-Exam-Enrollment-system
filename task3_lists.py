@@ -29,25 +29,89 @@
 
 
 def rank_students(students):
-    # TODO
+    ranked = []
+    
+    for s in students:
+        avg = sum(s["scores"]) / len(s["scores"])
+        ranked.append([s["name"], avg])
+        
+    for i in range(len(ranked)):
+        for j in range(i + 1, len(ranked)):
+            if ranked[j][1] > ranked[i][1] or (ranked[j][1] == ranked[i][1] and ranked[j][0] < ranked[i][0]):
+                ranked[i], ranked[j] = ranked[j], ranked[i]
+    
+    names = []
+    for s in ranked:
+        names.append(s[0])
+        
+    return names
     pass
 
 
 def honor_roll(students, minimum=90):
-    # TODO
+    honor = []
+    
+    for s in students:
+        avg = sum(s["scores"]) / len(s["scores"])
+        if avg >= minimum:
+            honor.append(s["name"])
+            
+    return sorted(honor)
     pass
 
 
 def group_by_section(students):
-    # TODO
+    groups = {}
+    
+    for s in students:
+        section = s["section"]
+        
+        if section not in groups:
+            groups[section] = []
+            
+        groups[section].append(s["name"])
+        
+    for section in groups:
+        groups[section].sort()
+        
+    return groups
     pass
 
 
 def section_averages(students):
-    # TODO
+    sections = {}
+    
+    for s in students:
+        section = s["section"]
+        avg = sum(s["scores"]) / len(s["scores"])
+        
+        if section not in sections:
+            sections[section] = []
+            
+        sections[section].append(avg)
+        
+    for section in sections:
+        sections[section] = round(sum(sections[section]) / len(sections[section]), 2)
+        
+    return sections
     pass
 
 
 def most_improved(before, after):
-    # TODO
+    best_name = ""
+    best_gain = -999999
+    
+    for old in before:
+        for new in after:
+            if old["name"] == new["name"]:
+                old_avg = sum(old["scores"]) / len(old["scores"])
+                new_avg = sum(new["scores"]) / len(new["scores"])
+                gain = round(new_avg - old_avg, 2)
+                
+                if gain > best_gain or (gain == best_gain and new["name"] < best_name):
+                    best_name = new["name"]
+                    best_gain = gain
+    
+    return best_name, best_gain
     pass
+
