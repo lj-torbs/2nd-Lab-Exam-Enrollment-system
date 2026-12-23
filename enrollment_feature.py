@@ -9,12 +9,13 @@ subjects = [
 
 
 def add_student():
-    print("\n--- ADD STUDENT ---")
+    student_id = input("Enter Student ID: ").strip()
+    name = input("Enter Student Name: ").strip()
+    course = input("Enter Course: ").strip()
+    year_level = input("Enter Year Level: ").strip()
 
-    student_id = input("Enter Student ID: ").strip().upper()
-
-    if not student_id:
-        print("Student ID cannot be empty.")
+    if not student_id or not name or not course or not year_level:
+        print("All fields are required.")
         return
 
     for student in students:
@@ -22,47 +23,37 @@ def add_student():
             print("Student ID already exists.")
             return
 
-    name = input("Enter Student Name: ").strip()
-    course = input("Enter Course: ").strip()
-    year_level = input("Enter Year Level: ").strip()
-
-    if not name or not course or not year_level:
-        print("All fields are required.")
-        return
-
-    students.append({
+    student = {
         "id": student_id,
         "name": name,
         "course": course,
-        "year_level": year_level,
+        "year": year_level,
         "subjects": []
-    })
+    }
 
+    students.append(student)
     print("Student added successfully!")
 
 
 def view_all_students():
-    print("\n--- ALL STUDENTS ---")
-
     if not students:
-        print("No students registered yet.")
+        print("No students registered.")
         return
 
+    print("\n--- ALL STUDENTS ---")
+
     for student in students:
-        print("------------------------")
+        print("-------------------------")
         print("Student ID:", student["id"])
         print("Name:", student["name"])
         print("Course:", student["course"])
-        print("Year Level:", student["year_level"])
+        print("Year Level:", student["year"])
 
 
 def enroll_student():
-    print("\n--- ENROLL STUDENT IN SUBJECT ---")
-
-    student_id = input("Enter Student ID: ").strip().upper()
+    student_id = input("Enter Student ID: ").strip()
 
     student = None
-
     for s in students:
         if s["id"] == student_id:
             student = s
@@ -72,29 +63,21 @@ def enroll_student():
         print("Student not found.")
         return
 
-    print("\nAvailable Subjects:")
-
+    print("\n--- AVAILABLE SUBJECTS ---")
     for subject in subjects:
-        print(
-            subject["code"],
-            "-",
-            subject["name"],
-            "-",
-            subject["units"],
-            "units"
-        )
+        print(subject["code"], "-", subject["name"],
+              "-", subject["units"], "units")
 
     subject_code = input("Enter Subject Code: ").strip().upper()
 
     selected_subject = None
-
     for subject in subjects:
         if subject["code"] == subject_code:
             selected_subject = subject
             break
 
     if selected_subject is None:
-        print("Subject not found.")
+        print("Invalid subject code.")
         return
 
     for enrolled in student["subjects"]:
@@ -103,8 +86,39 @@ def enroll_student():
             return
 
     student["subjects"].append(selected_subject.copy())
-
     print("Student enrolled successfully!")
+
+
+def drop_subject():
+    student_id = input("Enter Student ID: ").strip()
+
+    student = None
+    for s in students:
+        if s["id"] == student_id:
+            student = s
+            break
+
+    if student is None:
+        print("Student not found.")
+        return
+
+    if not student["subjects"]:
+        print("Student is not enrolled in any subjects.")
+        return
+
+    print("\n--- ENROLLED SUBJECTS ---")
+    for subject in student["subjects"]:
+        print(subject["code"], "-", subject["name"])
+
+    subject_code = input("Enter Subject Code to Drop: ").strip().upper()
+
+    for subject in student["subjects"]:
+        if subject["code"] == subject_code:
+            student["subjects"].remove(subject)
+            print("Subject dropped successfully!")
+            return
+
+    print("Subject not found in student's enrollment.")
 
 
 def main():
@@ -113,9 +127,10 @@ def main():
         print("1. Add Student")
         print("2. View All Students")
         print("3. Enroll Student in Subject")
+        print("4. Drop Subject")
         print("0. Exit")
 
-        choice = input("Enter choice: ").strip()
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             add_student()
@@ -123,12 +138,14 @@ def main():
             view_all_students()
         elif choice == "3":
             enroll_student()
+        elif choice == "4":
+            drop_subject()
         elif choice == "0":
-            print("Exiting program...")
+            print("Exiting Enrollment System...")
             break
         else:
-            print("Invalid choice. Try again.")
+            print("Invalid choice. Please try again.")
 
 
 if __name__ == "__main__":
-    main()  
+    main()
