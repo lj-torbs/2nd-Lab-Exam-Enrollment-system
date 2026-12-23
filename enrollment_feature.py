@@ -1,5 +1,12 @@
 students = []
 
+subjects = [
+    {"code": "IT101", "name": "Introduction to Computing", "units": 3},
+    {"code": "IT102", "name": "Computer Programming", "units": 3},
+    {"code": "IT103", "name": "Data Structures", "units": 3},
+    {"code": "IT104", "name": "Database Management", "units": 3}
+]
+
 
 def add_student():
     print("\n--- ADD STUDENT ---")
@@ -49,11 +56,63 @@ def view_all_students():
         print("Year Level:", student["year_level"])
 
 
+def enroll_student():
+    print("\n--- ENROLL STUDENT IN SUBJECT ---")
+
+    student_id = input("Enter Student ID: ").strip().upper()
+
+    student = None
+
+    for s in students:
+        if s["id"] == student_id:
+            student = s
+            break
+
+    if student is None:
+        print("Student not found.")
+        return
+
+    print("\nAvailable Subjects:")
+
+    for subject in subjects:
+        print(
+            subject["code"],
+            "-",
+            subject["name"],
+            "-",
+            subject["units"],
+            "units"
+        )
+
+    subject_code = input("Enter Subject Code: ").strip().upper()
+
+    selected_subject = None
+
+    for subject in subjects:
+        if subject["code"] == subject_code:
+            selected_subject = subject
+            break
+
+    if selected_subject is None:
+        print("Subject not found.")
+        return
+
+    for enrolled in student["subjects"]:
+        if enrolled["code"] == subject_code:
+            print("Student is already enrolled in this subject.")
+            return
+
+    student["subjects"].append(selected_subject.copy())
+
+    print("Student enrolled successfully!")
+
+
 def main():
     while True:
         print("\n===== ENROLLMENT SYSTEM =====")
         print("1. Add Student")
         print("2. View All Students")
+        print("3. Enroll Student in Subject")
         print("0. Exit")
 
         choice = input("Enter choice: ").strip()
@@ -62,6 +121,8 @@ def main():
             add_student()
         elif choice == "2":
             view_all_students()
+        elif choice == "3":
+            enroll_student()
         elif choice == "0":
             print("Exiting program...")
             break
@@ -70,4 +131,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()  
