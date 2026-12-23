@@ -28,26 +28,87 @@
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
 
+
 def rank_students(students):
-    # TODO
-    pass
+    ranked = sorted(
+        students,
+        key=lambda student: (
+            -sum(student["scores"]) / len(student["scores"]),
+            student["name"]
+        )
+    )
+
+    return [student["name"] for student in ranked]
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    names = []
+
+    for student in students:
+        avg = sum(student["scores"]) / len(student["scores"])
+
+        if avg >= minimum:
+            names.append(student["name"])
+
+    return sorted(names)
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    sections = {}
+
+    for student in students:
+        section = student["section"]
+        name = student["name"]
+
+        if section not in sections:
+            sections[section] = []
+
+        sections[section].append(name)
+
+    for section in sections:
+        sections[section].sort()
+
+    return sections
 
 
 def section_averages(students):
-    # TODO
-    pass
+    sections = {}
+
+    for student in students:
+        section = student["section"]
+        avg = sum(student["scores"]) / len(student["scores"])
+
+        if section not in sections:
+            sections[section] = []
+
+        sections[section].append(avg)
+
+    result = {}
+
+    for section in sections:
+        result[section] = round(
+            sum(sections[section]) / len(sections[section]), 2
+        )
+
+    return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    improvements = []
+
+    for old_student in before:
+        name = old_student["name"]
+
+        old_avg = sum(old_student["scores"]) / len(old_student["scores"])
+
+        for new_student in after:
+            if new_student["name"] == name:
+                new_avg = sum(new_student["scores"]) / len(new_student["scores"])
+
+                gain = round(new_avg - old_avg, 2)
+                improvements.append((name, gain))
+                break
+
+    improvements.sort(key=lambda student: (-student[1], student[0]))
+
+    return improvements[0]

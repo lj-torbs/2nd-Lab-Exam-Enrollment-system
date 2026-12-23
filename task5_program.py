@@ -32,3 +32,91 @@
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
 # TODO: write your program below
+
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+def format_name(raw):
+    parts = raw.strip().split(",")
+
+    last = " ".join(parts[0].split()).title()
+    first = " ".join(parts[1].split()).title()
+
+    return last + ", " + first
+
+def main():
+    n = int(input())
+    students = []
+
+    for i in range(n):
+        line = input()
+
+        name_part, score_part = line.split(";")
+
+        name = format_name(name_part)
+
+        scores = [int(score.strip()) for score in score_part.split(",")]
+
+        avg = round(sum(scores) / len(scores), 2)
+
+        students.append({
+            "name": name,
+            "scores": scores,
+            "average": avg
+        })
+
+    students.sort(key=lambda student: (
+        -student["average"],
+        student["name"]
+    ))
+
+    previous_avg = None
+    current_rank = 0
+
+    for i, student in enumerate(students):
+        avg = student["average"]
+
+        if avg != previous_avg:
+            current_rank = i + 1
+
+        print(
+            f"{current_rank}. {student['name']} | "
+            f"{avg:.2f} | {letter_grade(avg)}"
+        )
+
+        previous_avg = avg
+
+    print("---")
+
+    if students:
+        class_avg = round(
+            sum(student["average"] for student in students) / len(students),
+            2
+        )
+
+        top = students[0]
+
+        print(f"Class average: {class_avg:.2f}")
+        print(f"Highest: {top['name']} ({top['average']:.2f})")
+    else:
+        print("Class average: 0.00")
+
+    passed = sum(1 for student in students if student["average"] >= 60.00)
+    failed = len(students) - passed
+
+    print(f"Passed: {passed} Failed: {failed}")
+
+
+if __name__ == "__main__":
+    main()
+
