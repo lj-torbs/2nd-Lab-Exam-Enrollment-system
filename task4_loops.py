@@ -39,5 +39,72 @@
 #     quit                    ->  Goodbye
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
-
 # TODO: write your program below
+
+enrollment = {}
+
+while True:
+    command = input().strip()
+
+    if command == "":
+        continue
+
+    parts = command.split()
+    action = parts[0].upper()
+
+    if action == "QUIT":
+        print("Goodbye")
+        break
+
+    elif action == "COUNT":
+        total = sum(len(names) for names in enrollment.values())
+        print(f"Total enrolled: {total}")
+
+    elif action == "ENROLL":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+
+        if section not in enrollment:
+            enrollment[section] = []
+
+        if name in enrollment[section]:
+            print(f"Already enrolled: {name}")
+        elif len(enrollment[section]) >= 3:
+            print(f"Section {section} is full")
+        else:
+            enrollment[section].append(name)
+            print(f"Enrolled: {name} in {section}")
+
+    elif action == "DROP":
+        if len(parts) < 3:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+        name = " ".join(parts[2:]).title()
+
+        if section in enrollment and name in enrollment[section]:
+            enrollment[section].remove(name)
+            print(f"Dropped: {name} from {section}")
+        else:
+            print(f"Not found: {name} in {section}")
+
+    elif action == "LIST":
+        if len(parts) < 2:
+            print("Missing details")
+            continue
+
+        section = parts[1].upper()
+
+        if section not in enrollment or len(enrollment[section]) == 0:
+            print(f"{section} (0/3): empty")
+        else:
+            names = sorted(enrollment[section])
+            print(f"{section} ({len(names)}/3): {', '.join(names)}")
+
+    else:
+        print(f"Unknown command: {action}")
