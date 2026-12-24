@@ -27,27 +27,84 @@
 #      Find who gained the most: gain = after average - before average, rounded to 2 decimals.
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
+def get_avg(scores):
+    return sum(scores) / len(scores)
+
 
 def rank_students(students):
-    # TODO
-    pass
+    pairs = []
+    for student in students:
+        avg = get_avg(student["scores"])
+        pairs.append((-avg, student["name"]))
+
+    pairs.sort()
+
+    result = []
+    for item in pairs:
+        result.append(item[1])
+    return result
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    names = []
+    for student in students:
+        avg = get_avg(student["scores"])
+        if avg >= minimum:
+            names.append(student["name"])
+
+    names.sort()
+    return names
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    groups = {}
+    for student in students:
+        section = student["section"]
+        if section not in groups:
+            groups[section] = []
+        groups[section].append(student["name"])
+
+    for section in groups:
+        groups[section].sort()
+
+    return groups
 
 
 def section_averages(students):
-    # TODO
-    pass
+    totals = {}
+    counts = {}
+    for student in students:
+        section = student["section"]
+        avg = get_avg(student["scores"])
+        if section not in totals:
+            totals[section] = 0
+            counts[section] = 0
+        totals[section] = totals[section] + avg
+        counts[section] = counts[section] + 1
+
+    result = {}
+    for section in totals:
+        result[section] = round(totals[section] / counts[section], 2)
+    return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    before_avgs = {}
+    for student in before:
+        before_avgs[student["name"]] = get_avg(student["scores"])
+
+    best_name = ""
+    best_gain = None
+
+    for student in after:
+        name = student["name"]
+        after_avg = get_avg(student["scores"])
+        gain = round(after_avg - before_avgs[name], 2)
+
+        if best_gain is None or gain > best_gain:
+            best_gain = gain
+            best_name = name
+        elif gain == best_gain and name < best_name:
+            best_name = name
+
+    return (best_name, best_gain)
