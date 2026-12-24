@@ -29,25 +29,86 @@
 
 
 def rank_students(students):
-    # TODO
-    pass
+    result = []
+
+    for student in students:
+        scores = student["scores"]
+        avg = sum(scores) / len(scores)
+        result.append((student["name"], avg))
+
+    result.sort(key=lambda x: (-x[1], x[0]))
+
+    return [name for name, avg in result]
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    result = []
+
+    for student in students:
+        scores = student["scores"]
+        avg = sum(scores) / len(scores)
+
+        if avg >= minimum:
+            result.append(student["name"])
+
+    result.sort()
+    return result
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    result = {}
+
+    for student in students:
+        section = student["section"]
+        name = student["name"]
+
+        if section not in result:
+            result[section] = []
+
+        result[section].append(name)
+
+    for section in result:
+        result[section].sort()
+
+    return result
 
 
 def section_averages(students):
-    # TODO
-    pass
+    result = {}
+    counts = {}
+
+    for student in students:
+        section = student["section"]
+        avg = sum(student["scores"]) / len(student["scores"])
+
+        if section not in result:
+            result[section] = 0
+            counts[section] = 0
+
+        result[section] += avg
+        counts[section] += 1
+
+    for section in result:
+        result[section] = round(result[section] / counts[section], 2)
+
+    return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    result = []
+
+    for student in before:
+        name = student["name"]
+
+        old_avg = sum(student["scores"]) / len(student["scores"])
+
+        for new_student in after:
+            if new_student["name"] == name:
+                new_avg = sum(new_student["scores"]) / len(new_student["scores"])
+                gain = round(new_avg - old_avg, 2)
+                result.append((name, gain))
+                break
+
+    result.sort(key=lambda x: (-x[1], x[0]))
+
+    return result[0]

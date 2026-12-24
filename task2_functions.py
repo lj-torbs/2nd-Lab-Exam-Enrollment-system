@@ -22,21 +22,42 @@
 #      first name in capitals, a dash, and the number padded with zeros to 4 digits.
 
 
+
 def letter_grade(avg):
-    # TODO
-    pass
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
 
 
 def average(scores, drop_lowest=False):
-    # TODO
-    pass
+    if len(scores) == 0:
+        return 0.0
+
+    if drop_lowest and len(scores) > 1:
+        scores = scores.copy()
+        scores.remove(min(scores))
+
+    return round(sum(scores) / len(scores), 2)
 
 
 def format_name(raw):
-    # TODO
-    pass
+    names = raw.split(",")
+
+    last = " ".join(names[0].split()).title()
+    first = " ".join(names[1].split()).title()
+
+    return last + ", " + first
 
 
 def student_id(last, first, year, number):
-    # TODO
-    pass
+    last_initial = last.strip()[0].upper()
+    first_initial = first.strip()[0].upper()
+
+    return f"{year % 100:02d}-{last_initial}{first_initial}-{number:04d}"
