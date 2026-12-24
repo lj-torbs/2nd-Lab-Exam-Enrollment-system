@@ -2,6 +2,7 @@
 # Feature 1: Add a student (ID, name, course, year level)
 # Feature 2: View all students
 # Feature 3: Enroll a student in a subject
+# Feature 4: Drop a subject
 
 students = {}  # student ID -> student record
 
@@ -77,6 +78,21 @@ def enroll_student(students, subjects, student_id, subject_code):
     return True, "Enrolled " + students[student_id]["name"] + " in " + subject_code + " (" + subjects[subject_code]["title"] + ")"
 
 
+def drop_subject(students, student_id, subject_code):
+    student_id = student_id.strip().upper()
+    subject_code = subject_code.strip().upper()
+
+    if student_id == "" or subject_code == "":
+        return False, "Student ID and subject code cannot be empty."
+    if student_id not in students:
+        return False, "No student with ID " + student_id + "."
+    if subject_code not in students[student_id]["subjects"]:
+        return False, students[student_id]["name"] + " is not enrolled in " + subject_code + "."
+
+    students[student_id]["subjects"].remove(subject_code)
+    return True, "Dropped " + subject_code + " for " + students[student_id]["name"]
+
+
 def main():
     while True:
         print()
@@ -84,6 +100,7 @@ def main():
         print("1. Add a student")
         print("2. View all students")
         print("3. Enroll a student in a subject")
+        print("4. Drop a subject")
         print("0. Exit")
         choice = input("Choose: ").strip()
 
@@ -104,6 +121,11 @@ def main():
             student_id = input("Student ID: ")
             subject_code = input("Subject code: ")
             ok, message = enroll_student(students, subjects, student_id, subject_code)
+            print(message)
+        elif choice == "4":
+            student_id = input("Student ID: ")
+            subject_code = input("Subject code to drop: ")
+            ok, message = drop_subject(students, student_id, subject_code)
             print(message)
         elif choice == "0":
             print("Goodbye")
