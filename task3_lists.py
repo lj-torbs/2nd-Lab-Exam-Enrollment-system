@@ -28,26 +28,72 @@
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
 
+def compute_average(student):
+    scores = student["scores"]
+    return sum(scores) / len(scores)
+
+
 def rank_students(students):
-    # TODO
-    pass
+    remaining = students.copy()
+    ranking = []
+
+    while len(remaining) > 0:
+        best = remaining[0]
+        for s in remaining:
+            if compute_average(s) > compute_average(best):
+                best = s
+            elif compute_average(s) == compute_average(best) and s["name"] < best["name"]:
+                best = s
+        ranking.append(best["name"])
+        remaining.remove(best)
+
+    return ranking
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    passed = [s["name"] for s in students if compute_average(s) >= minimum]
+    return sorted(passed)
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    result = {}
+    for s in students:
+        if s["section"] in result:
+            result[s["section"]].append(s["name"])
+        else:
+            result[s["section"]] = [s["name"]]
+
+    for names in result.values():
+        names.sort()
+    return result
 
 
 def section_averages(students):
-    # TODO
-    pass
+    totals = {}
+    counts = {}
+    for s in students:
+        section = s["section"]
+        totals[section] = totals.get(section, 0) + compute_average(s)
+        counts[section] = counts.get(section, 0) + 1
+
+    result = {}
+    for section in totals:
+        result[section] = round(totals[section] / counts[section], 2)
+    return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    old_averages = {}
+    for s in before:
+        old_averages[s["name"]] = compute_average(s)
+
+    winner = None
+    top_gain = 0
+    for s in after:
+        name = s["name"]
+        gain = round(compute_average(s) - old_averages[name], 2)
+        if winner is None or gain > top_gain or (gain == top_gain and name < winner):
+            winner = name
+            top_gain = gain
+
+    return (winner, top_gain)
