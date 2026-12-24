@@ -3,6 +3,7 @@
 # Feature 2: View all students
 # Feature 3: Enroll a student in a subject
 # Feature 4: Drop a subject
+# Feature 5: Search a student by ID or name
 
 students = {}  # student ID -> student record
 
@@ -40,16 +41,20 @@ def add_student(students, student_id, name, course, year_level):
     return True, "Added student: " + name + " (" + student_id + ")"
 
 
+def student_line(student_id, student):
+    return (
+        student_id + " | " + student["name"] + " | " + student["course"]
+        + " | Year " + str(student["year_level"])
+    )
+
+
 def list_students(students):
     # returns the lines to print, so the function does not print by itself
     if len(students) == 0:
         return ["No students yet."]
     lines = []
     for student_id in sorted(students):  # sorted() does not change the dictionary
-        s = students[student_id]
-        lines.append(
-            student_id + " | " + s["name"] + " | " + s["course"] + " | Year " + str(s["year_level"])
-        )
+        lines.append(student_line(student_id, students[student_id]))
     return lines
 
 
@@ -93,6 +98,22 @@ def drop_subject(students, student_id, subject_code):
     return True, "Dropped " + subject_code + " for " + students[student_id]["name"]
 
 
+def search_students(students, keyword):
+    # an exact ID match wins; otherwise match any part of the name (any capitalization)
+    keyword = " ".join(keyword.split())
+    if keyword == "":
+        return []
+    key_id = keyword.upper()
+    if key_id in students:
+        return [key_id]
+    key_name = keyword.lower()
+    found = []
+    for student_id in sorted(students):
+        if key_name in students[student_id]["name"].lower():
+            found.append(student_id)
+    return found
+
+
 def main():
     while True:
         print()
@@ -101,6 +122,7 @@ def main():
         print("2. View all students")
         print("3. Enroll a student in a subject")
         print("4. Drop a subject")
+        print("5. Search a student by ID or name")
         print("0. Exit")
         choice = input("Choose: ").strip()
 
@@ -127,6 +149,14 @@ def main():
             subject_code = input("Subject code to drop: ")
             ok, message = drop_subject(students, student_id, subject_code)
             print(message)
+        elif choice == "5":
+            keyword = input("Enter ID or name: ")
+            matches = search_students(students, keyword)
+            if len(matches) == 0:
+                print("No student found.")
+            else:
+                for student_id in matches:
+                    print(student_line(student_id, students[student_id]))
         elif choice == "0":
             print("Goodbye")
             break
