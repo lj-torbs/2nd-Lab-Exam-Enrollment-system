@@ -40,4 +40,80 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+# MAX_CAPACITY = 3
+
+
+def _normalize_name(raw_name):
+    return " ".join(raw_name.split()).title()
+
+
+def main():
+    sections = {}
+
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        parts = stripped.split()
+        cmd = parts[0].upper()
+
+        if cmd == "QUIT":
+            print("Goodbye")
+            break
+
+        elif cmd == "COUNT":
+            total = sum(len(students) for students in sections.values())
+            print(f"Total enrolled: {total}")
+
+        elif cmd == "LIST":
+            if len(parts) < 2:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            students = sorted(sections.get(section, []))
+            if not students:
+                print(f"{section} (0/3): empty")
+            else:
+                print(f"{section} ({len(students)}/{MAX_CAPACITY}): {', '.join(students)}")
+
+        elif cmd == "ENROLL":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            name = _normalize_name(" ".join(parts[2:]))
+            enrolled = sections.setdefault(section, [])
+
+            if name in enrolled:
+                print(f"Already enrolled: {name}")
+            elif len(enrolled) >= MAX_CAPACITY:
+                print(f"Section {section} is full")
+            else:
+                enrolled.append(name)
+                print(f"Enrolled: {name} in {section}")
+
+        elif cmd == "DROP":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+            section = parts[1].upper()
+            name = _normalize_name(" ".join(parts[2:]))
+            enrolled = sections.get(section, [])
+
+            if name not in enrolled:
+                print(f"Not found: {name} in {section}")
+            else:
+                enrolled.remove(name)
+                print(f"Dropped: {name} from {section}")
+
+        else:
+            print(f"Unknown command: {cmd}")
+
+if __name__ == "__main__":
+    main()
