@@ -40,4 +40,84 @@
 #
 # RULE: never put text inside input(). The tests type the commands for you and compare your printed lines.
 
-# TODO: write your program below
+
+def enrollment_desk():
+    sections = {}
+    MAX_STUDENTS = 3
+
+    while True:
+        command_line = input()
+
+        if not command_line.strip():
+            continue
+
+        parts = command_line.strip().split()
+        command = parts[0].upper()
+
+        if command == "QUIT":
+            print("Goodbye")
+            break
+
+        elif command == "ENROLL":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+
+            section = parts[1].upper()
+            name = " ".join(parts[2:]).title()
+
+            if section not in sections:
+                sections[section] = []
+
+            if name in sections[section]:
+                print(f"Already enrolled: {name}")
+
+            elif len(sections[section]) >= MAX_STUDENTS:
+                print(f"Section {section} is full")
+
+            else:
+                sections[section].append(name)
+                print(f"Enrolled: {name} in {section}")
+
+        elif command == "DROP":
+            if len(parts) < 3:
+                print("Missing details")
+                continue
+
+            section = parts[1].upper()
+            name = " ".join(parts[2:]).title()
+
+            if section in sections and name in sections[section]:
+                sections[section].remove(name)
+                print(f"Dropped: {name} from {section}")
+            else:
+                print(f"Not found: {name} in {section}")
+
+        elif command == "LIST":
+            if len(parts) < 2:
+                print("Missing details")
+                continue
+
+            section = parts[1].upper()
+
+            if section not in sections:
+                sections[section] = []
+
+            students = sorted(sections[section])
+
+            if len(students) == 0:
+                print(f"{section} (0/3): empty")
+            else:
+                names = ", ".join(students)
+                print(f"{section} ({len(students)}/3): {names}")
+
+        elif command == "COUNT":
+            total = sum(len(students) for students in sections.values())
+            print(f"Total enrolled: {total}")
+
+        else:
+            print(f"Unknown command: {command}")
+
+
+if __name__ == "__main__":
+    enrollment_desk()
