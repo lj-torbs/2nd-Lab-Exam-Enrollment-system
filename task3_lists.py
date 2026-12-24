@@ -28,26 +28,114 @@
 #      Return a tuple (name, gain). If two students have the same gain, return the name that comes first A to Z.
 
 
+
 def rank_students(students):
-    # TODO
-    pass
+    ranked = []
+
+    for student in students:
+        scores = student["scores"]
+
+        if len(scores) == 0:
+            avg = 0
+        else:
+            avg = sum(scores) / len(scores)
+
+        ranked.append((student["name"], avg))
+
+    ranked.sort(key=lambda x: (-x[1], x[0]))
+
+    return [name for name, avg in ranked]
 
 
 def honor_roll(students, minimum=90):
-    # TODO
-    pass
+    honor = []
+
+    for student in students:
+        scores = student["scores"]
+
+        if len(scores) == 0:
+            avg = 0
+        else:
+            avg = sum(scores) / len(scores)
+
+        if avg >= minimum:
+            honor.append(student["name"])
+
+    return sorted(honor)
 
 
 def group_by_section(students):
-    # TODO
-    pass
+    groups = {}
+
+    for student in students:
+        section = student["section"]
+        name = student["name"]
+
+        if section not in groups:
+            groups[section] = []
+
+        groups[section].append(name)
+
+    for section in groups:
+        groups[section].sort()
+
+    return groups
 
 
 def section_averages(students):
-    # TODO
-    pass
+    sections = {}
+
+    for student in students:
+        section = student["section"]
+        scores = student["scores"]
+
+        if len(scores) == 0:
+            avg = 0
+        else:
+            avg = sum(scores) / len(scores)
+
+        if section not in sections:
+            sections[section] = []
+
+        sections[section].append(avg)
+
+    result = {}
+
+    for section, averages in sections.items():
+        result[section] = round(
+            sum(averages) / len(averages), 2
+        )
+
+    return result
 
 
 def most_improved(before, after):
-    # TODO
-    pass
+    before_averages = {}
+
+    for student in before:
+        scores = student["scores"]
+
+        if len(scores) == 0:
+            avg = 0
+        else:
+            avg = sum(scores) / len(scores)
+
+        before_averages[student["name"]] = avg
+
+    improvements = []
+
+    for student in after:
+        scores = student["scores"]
+
+        if len(scores) == 0:
+            avg = 0
+        else:
+            avg = sum(scores) / len(scores)
+
+        gain = round(avg - before_averages[student["name"]], 2)
+
+        improvements.append((student["name"], gain))
+
+    improvements.sort(key=lambda x: (-x[1], x[0]))
+
+    return improvements[0]
