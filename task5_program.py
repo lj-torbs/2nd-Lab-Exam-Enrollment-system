@@ -31,4 +31,95 @@
 #
 # RULE: never put text inside input(). The tests type the answers for you and compare your printed lines.
 
-# TODO: write your program below
+
+def letter_grade(avg):
+    if avg >= 90:
+        return "A"
+    elif avg >= 80:
+        return "B"
+    elif avg >= 70:
+        return "C"
+    elif avg >= 60:
+        return "D"
+    else:
+        return "F"
+
+
+def format_name(raw):
+    parts = raw.strip().split(",")
+
+    last = " ".join(parts[0].split()).title()
+    first = " ".join(parts[1].split()).title()
+
+    return last + ", " + first
+
+
+def class_report():
+    n = int(input())
+
+    students = []
+
+    for i in range(n):
+        line = input()
+
+        name_part, score_part = line.split(";")
+
+        name = format_name(name_part)
+
+        scores = [int(score.strip()) for score in score_part.split(",")]
+
+        avg = round(sum(scores) / len(scores), 2)
+
+        students.append({
+            "name": name,
+            "average": avg
+        })
+
+    # Sort by average (highest first), then name A to Z
+    students.sort(key=lambda student: (-student["average"], student["name"]))
+
+    # Display student rankings
+    previous_average = None
+    current_rank = 0
+
+    for index, student in enumerate(students):
+        avg = student["average"]
+
+        if avg != previous_average:
+            current_rank = index + 1
+            previous_average = avg
+
+        print(
+            f"{current_rank}. {student['name']} | "
+            f"{avg:.2f} | {letter_grade(avg)}"
+        )
+
+    print("---")
+
+    # Class average
+    if n > 0:
+        class_avg = round(
+            sum(student["average"] for student in students) / n, 2
+        )
+    else:
+        class_avg = 0.0
+
+    print(f"Class average: {class_avg:.2f}")
+
+    # Highest student
+    if n > 0:
+        top = students[0]
+        print(f"Highest: {top['name']} ({top['average']:.2f})")
+    else:
+        print("Highest: None")
+
+    # Passed and failed
+    passed = sum(1 for student in students if student["average"] >= 60)
+    failed = n - passed
+
+    print(f"Passed: {passed} Failed: {failed}")
+
+
+if __name__ == "__main__":
+    class_report()
+
