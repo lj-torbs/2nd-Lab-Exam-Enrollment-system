@@ -4,6 +4,7 @@
 # Feature 3: Enroll a student in a subject
 # Feature 4: Drop a subject
 # Feature 5: Search a student by ID or name
+# Feature 6: View a student's enrolled subjects and total units
 
 students = {}  # student ID -> student record
 
@@ -114,6 +115,28 @@ def search_students(students, keyword):
     return found
 
 
+def student_subjects(students, subjects, student_id):
+    # returns (found, lines); the last line is the total units
+    student_id = student_id.strip().upper()
+    if student_id == "":
+        return False, ["Student ID cannot be empty."]
+    if student_id not in students:
+        return False, ["No student with ID " + student_id + "."]
+
+    student = students[student_id]
+    lines = [student_line(student_id, student)]
+    total_units = 0
+    if len(student["subjects"]) == 0:
+        lines.append("  Not enrolled in any subject.")
+    else:
+        for code in student["subjects"]:
+            units = subjects[code]["units"]
+            total_units = total_units + units
+            lines.append("  " + code + " | " + subjects[code]["title"] + " | " + str(units) + " units")
+    lines.append("Total units: " + str(total_units))
+    return True, lines
+
+
 def main():
     while True:
         print()
@@ -123,6 +146,7 @@ def main():
         print("3. Enroll a student in a subject")
         print("4. Drop a subject")
         print("5. Search a student by ID or name")
+        print("6. View a student's subjects and total units")
         print("0. Exit")
         choice = input("Choose: ").strip()
 
@@ -157,6 +181,11 @@ def main():
             else:
                 for student_id in matches:
                     print(student_line(student_id, students[student_id]))
+        elif choice == "6":
+            student_id = input("Student ID: ")
+            found, lines = student_subjects(students, subjects, student_id)
+            for line in lines:
+                print(line)
         elif choice == "0":
             print("Goodbye")
             break
