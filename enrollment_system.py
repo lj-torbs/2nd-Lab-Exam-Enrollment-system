@@ -1,8 +1,18 @@
 # Student Enrollment System
 # Feature 1: Add a student (ID, name, course, year level)
 # Feature 2: View all students
+# Feature 3: Enroll a student in a subject
 
 students = {}  # student ID -> student record
+
+# subject code -> title and units (sample list, change it if your teacher gave one)
+subjects = {
+    "IT101": {"title": "Intro to Computing", "units": 3},
+    "IT102": {"title": "Programming 1", "units": 3},
+    "IT103": {"title": "Discrete Math", "units": 3},
+    "IT104": {"title": "Database Systems", "units": 3},
+    "PE101": {"title": "Physical Education 1", "units": 2},
+}
 
 
 def add_student(students, student_id, name, course, year_level):
@@ -24,7 +34,7 @@ def add_student(students, student_id, name, course, year_level):
         "name": name,
         "course": course,
         "year_level": year_level,
-        "subjects": [],  # used by the enroll and drop features later
+        "subjects": [],  # subject codes, used by enroll and drop
     }
     return True, "Added student: " + name + " (" + student_id + ")"
 
@@ -42,12 +52,38 @@ def list_students(students):
     return lines
 
 
+def list_subjects(subjects):
+    lines = []
+    for code in sorted(subjects):
+        s = subjects[code]
+        lines.append(code + " | " + s["title"] + " | " + str(s["units"]) + " units")
+    return lines
+
+
+def enroll_student(students, subjects, student_id, subject_code):
+    student_id = student_id.strip().upper()
+    subject_code = subject_code.strip().upper()
+
+    if student_id == "" or subject_code == "":
+        return False, "Student ID and subject code cannot be empty."
+    if student_id not in students:
+        return False, "No student with ID " + student_id + "."
+    if subject_code not in subjects:
+        return False, "No subject with code " + subject_code + "."
+    if subject_code in students[student_id]["subjects"]:
+        return False, students[student_id]["name"] + " is already enrolled in " + subject_code + "."
+
+    students[student_id]["subjects"].append(subject_code)
+    return True, "Enrolled " + students[student_id]["name"] + " in " + subject_code + " (" + subjects[subject_code]["title"] + ")"
+
+
 def main():
     while True:
         print()
         print("=== Student Enrollment System ===")
         print("1. Add a student")
         print("2. View all students")
+        print("3. Enroll a student in a subject")
         print("0. Exit")
         choice = input("Choose: ").strip()
 
@@ -61,6 +97,14 @@ def main():
         elif choice == "2":
             for line in list_students(students):
                 print(line)
+        elif choice == "3":
+            print("Available subjects:")
+            for line in list_subjects(subjects):
+                print("  " + line)
+            student_id = input("Student ID: ")
+            subject_code = input("Subject code: ")
+            ok, message = enroll_student(students, subjects, student_id, subject_code)
+            print(message)
         elif choice == "0":
             print("Goodbye")
             break
